@@ -1,0 +1,21 @@
+.transition{z-index:calc(var(--layer-navigation) + 12);visibility:hidden;pointer-events:none;contain:strict;overscroll-behavior:contain;touch-action:none;grid-template-columns:repeat(5,minmax(0,1fr));display:grid;position:fixed;inset:0;overflow:hidden}
+.transition[data-state=active]{visibility:visible;pointer-events:auto;cursor:progress}
+.veil{z-index:0;opacity:0;-webkit-backdrop-filter:blur(4rem)saturate(1.38)brightness(.7)contrast(1.06);backdrop-filter:blur(4rem)saturate(1.38)brightness(.7)contrast(1.06);will-change:opacity;background:radial-gradient(circle at 50% 36%,#2c385b33,#0000 48%),#05080fb3;position:absolute;inset:0}
+.slice{z-index:1;min-width:0;position:relative;overflow:hidden}
+.opticsCanvas{z-index:3;pointer-events:none;mix-blend-mode:normal;width:100%;height:100%;position:absolute;inset:0}
+.transition:not([data-optics=webgl]) .opticsCanvas{opacity:0}
+.surface{background:linear-gradient(168deg,#1b213a 0%,#0f1324 46%,#13162a 100%);position:absolute;inset:0;overflow:hidden}
+.transition[data-state=active] .surface{will-change:transform}
+.surface:before,.surface:after{z-index:2;content:"";pointer-events:none;height:1px;position:absolute;left:0;right:0}
+.slice[data-direction=down] .surface:before{background:linear-gradient(90deg,#9660ff57,#c4e2ffb8 38%,#6ee4ff94 72%,#9660ff4d);bottom:0;box-shadow:0 0 .5rem #84b2ff38}
+.slice[data-direction=up] .surface:before{background:linear-gradient(90deg,#9660ff4d,#6ee4ff94 30%,#c4e2ffb8 64%,#9660ff57);top:0;box-shadow:0 0 .5rem #84b2ff38}
+.slice[data-direction=down] .surface:after{background:#04060ed1;top:0}
+.slice[data-direction=up] .surface:after{background:#04060ed1;bottom:0}
+.slice+.slice{box-shadow:inset 1px 0 #bad6ff1a}
+.transition[data-optics=webgl] .surface:before{opacity:.5}
+.frost{z-index:1;opacity:0;background:radial-gradient(120% 52% at 50% -8%,#e9f5ff24,#d2e6ff0a 42%,#0000 72%);position:absolute;inset:0}
+.slice:nth-of-type(2) .surface{background:linear-gradient(168deg,#191e37 0%,#0e1222 48%,#15172d 100%)}
+.slice:nth-of-type(3) .surface{background:linear-gradient(168deg,#1d233e 0%,#181d35 44%,#121528 100%)}
+.slice:nth-of-type(4) .surface{background:linear-gradient(168deg,#101426 0%,#0f1325 50%,#16182e 100%)}
+@media (max-width:46rem){.transition{grid-template-columns:repeat(3,minmax(0,1fr))}.slice:nth-of-type(n+4){display:none}.veil{-webkit-backdrop-filter:blur(3rem)saturate(1.28)brightness(.74)contrast(1.04);backdrop-filter:blur(3rem)saturate(1.28)brightness(.74)contrast(1.04)}}
+@media (prefers-reduced-motion:reduce){.transition{display:none}}

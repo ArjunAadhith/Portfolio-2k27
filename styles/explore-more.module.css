@@ -1,0 +1,566 @@
+/* ==========================================================================
+   Explore More — Clean, Breathable 3D Orbital Ring (Premotio Hero Ring × Suho Minimalism)
+   Minimal text · Generous negative space · Smooth continuous 3D orbit
+   ========================================================================== */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  z-index: 6;
+  min-height: clamp(44rem, 100svh, 62rem);
+  padding-block: clamp(4.5rem, 9vh, 7rem) calc(var(--nav-rail-clearance) + clamp(2.5rem, 5vh, 4rem));
+  padding-inline: var(--page-gutter);
+  background: var(--color-gallery-paper);
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.75rem, 4vh, 3rem);
+  overflow: clip;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-major);
+  font-size: clamp(2.5rem, 4.6vw, 4.75rem);
+  font-weight: var(--font-weight-display);
+  letter-spacing: -0.055em;
+  line-height: 0.94;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+/* ---- Smooth 3D Revolving Ring Stage (Premotio Hero Ring Aesthetic) ---- */
+
+.ringStage {
+  position: relative;
+  width: 100%;
+  max-width: 92rem;
+  height: clamp(17rem, 40svh, 25rem);
+  perspective: 1500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.ringStage:active {
+  cursor: grabbing;
+}
+
+/* Soft edge fade so the revolving ring breathes effortlessly into the paper */
+.ringStage::before,
+.ringStage::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(3rem, 9vw, 9rem);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.ringStage::before {
+  left: 0;
+  background: linear-gradient(to right, var(--color-gallery-paper) 0%, rgba(235, 235, 235, 0) 100%);
+}
+
+.ringStage::after {
+  right: 0;
+  background: linear-gradient(to left, var(--color-gallery-paper) 0%, rgba(235, 235, 235, 0) 100%);
+}
+
+.ringWorld {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ringCard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(12.5rem, 19.5vw, 17.5rem);
+  aspect-ratio: 16 / 10;
+  margin-left: calc(clamp(12.5rem, 19.5vw, 17.5rem) / -2);
+  margin-top: calc(clamp(12.5rem, 19.5vw, 17.5rem) * 10 / 16 / -2);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0e1118;
+  box-shadow:
+    0 1.4rem 3rem rgba(16, 16, 15, 0.14),
+    0 0 0 1px rgba(16, 16, 15, 0.08);
+  text-decoration: none;
+  backface-visibility: visible;
+  will-change: transform, opacity;
+  transition: box-shadow 0.36s var(--ease-out);
+}
+
+.ringCard[data-studio='true'] {
+  background: radial-gradient(64% 58% at 50% 60%, rgba(45, 136, 255, 0.34) 0%, #071024 72%, #050a16 100%);
+}
+
+.ringCard:hover {
+  box-shadow:
+    0 2rem 4rem rgba(16, 16, 15, 0.24),
+    0 0 0 1.5px var(--color-blue);
+}
+
+.ringImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ringCard[data-studio='true'] .ringImg {
+  object-fit: contain;
+  padding: 0.5rem;
+}
+
+.ringCard:hover .ringImg {
+  transform: scale(1.045);
+}
+
+.ringLabel {
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(16, 16, 15, 0.76);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--color-paper);
+  font-family: var(--font-major);
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-interface);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.26s var(--ease-out), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.ringCard:hover .ringLabel,
+.ringCard:focus-visible .ringLabel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ringLabelText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Single clean theme-matched CTA button */
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.88rem 1.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-major);
+  font-size: var(--type-interface);
+  font-weight: var(--font-weight-interface);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s var(--ease-out),
+    color 0.24s var(--ease-out),
+    box-shadow 0.36s var(--ease-out);
+  box-shadow: 0 0.85rem 2.2rem rgba(16, 16, 15, 0.14);
+}
+
+.cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-blue);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta:hover,
+.cta:focus-visible {
+  border-color: var(--color-blue);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 1.25rem 2.8rem rgba(47, 83, 255, 0.26);
+}
+
+.cta:hover::before,
+.cta:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: 0% 50%;
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 3px;
+}
+
+.ctaArrow {
+  display: inline-block;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta:hover .ctaArrow {
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 48rem) {
+  .ringStage {
+    height: clamp(14rem, 36svh, 19rem);
+  }
+  .ringCard {
+    width: clamp(10.5rem, 48vw, 13.5rem);
+    margin-left: calc(clamp(10.5rem, 48vw, 13.5rem) / -2);
+    margin-top: calc(clamp(10.5rem, 48vw, 13.5rem) * 10 / 16 / -2);
+  }
+}
+
+/* ==========================================================================
+   Explore More — Clean, Breathable Portfolio-Matched Archive Overlay
+   ========================================================================== */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--color-gallery-paper);
+  color: var(--color-ink);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  animation: explore-fade-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes explore-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.overlayInner {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vh, 4.5rem) var(--page-gutter) clamp(4rem, 9vh, 6rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 4.5vh, 3.25rem);
+}
+
+.closeBtn {
+  position: fixed;
+  top: clamp(1.1rem, 2.6vw, 1.9rem);
+  right: clamp(1.1rem, 2.6vw, 1.9rem);
+  z-index: 130;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 16, 15, 0.16);
+  background: rgba(235, 235, 235, 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  padding: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.closeBtn span {
+  grid-area: 1 / 1;
+  width: 1rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--color-ink);
+  transition: background-color 0.2s ease;
+}
+
+.closeBtn span:first-child {
+  transform: rotate(45deg);
+}
+
+.closeBtn span:last-child {
+  transform: rotate(-45deg);
+}
+
+.closeBtn:hover,
+.closeBtn:focus-visible {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  transform: rotate(90deg) scale(1.06);
+}
+
+.closeBtn:hover span,
+.closeBtn:focus-visible span {
+  background: var(--color-paper);
+}
+
+.archiveHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  flex-wrap: wrap;
+  padding-bottom: clamp(1.25rem, 2.5vh, 1.75rem);
+  border-bottom: 1px solid rgba(16, 16, 15, 0.12);
+}
+
+.archiveTitle {
+  margin: 0;
+  font-family: var(--font-major);
+  font-size: clamp(2.1rem, 4.4vw, 4rem);
+  font-weight: var(--font-weight-display);
+  letter-spacing: -0.055em;
+  line-height: 0.94;
+  color: var(--color-ink);
+}
+
+/* Minimal clean underline category tabs — zero pill clutter */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem clamp(1rem, 2vw, 1.65rem);
+}
+
+.filterTab {
+  position: relative;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  color: rgba(16, 16, 15, 0.48);
+  font-family: var(--font-major);
+  font-size: var(--type-interface);
+  font-weight: var(--font-weight-interface);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: color 0.22s var(--ease-out);
+}
+
+.filterTab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--color-blue);
+  transform: scaleX(0);
+  transform-origin: 0% 50%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filterTab:hover {
+  color: var(--color-ink);
+}
+
+.filterTab[data-active='true'] {
+  color: var(--color-ink);
+}
+
+.filterTab[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+/* Airy, calm 3-column gallery with generous breathing room */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 2.6vw, 2.4rem);
+  row-gap: clamp(2.25rem, 4.5vh, 3.4rem);
+}
+
+@media (max-width: 63.99rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 38rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  text-decoration: none;
+  color: inherit;
+  animation: explore-item-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes explore-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.itemMediaWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0e1118;
+  box-shadow: 0 0.75rem 2rem rgba(16, 16, 15, 0.08);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .itemMediaWrap {
+    cursor: none;
+  }
+}
+
+.itemMediaWrap[data-studio='true'] {
+  background: radial-gradient(64% 58% at 50% 60%, rgba(45, 136, 255, 0.34) 0%, #071024 72%, #050a16 100%);
+}
+
+.item:hover .itemMediaWrap,
+.item:focus-visible .itemMediaWrap {
+  transform: translateY(-4px);
+  box-shadow: 0 1.4rem 3rem rgba(16, 16, 15, 0.16);
+}
+
+.itemMedia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.itemMediaWrap[data-studio='true'] .itemMedia {
+  object-fit: contain;
+  padding: 0.75rem;
+}
+
+.item:hover .itemMedia,
+.item:focus-visible .itemMedia {
+  transform: scale(1.04);
+}
+
+.itemMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.itemTitle {
+  margin: 0;
+  font-family: var(--font-major);
+  font-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  font-weight: var(--font-weight-display);
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  transition: color 0.22s var(--ease-out);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item:hover .itemTitle,
+.item:focus-visible .itemTitle {
+  color: var(--color-blue);
+}
+
+.itemLabel {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: var(--type-label);
+  color: var(--color-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Circular difference-blend VIEW ↗ cursor inside archive plates */
+.viewCursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 140;
+  width: 88px;
+  height: 88px;
+  margin-left: -44px;
+  margin-top: -44px;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-200px, -200px, 0) scale(0.4);
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.viewCursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.viewCursorLabel {
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000000;
+  white-space: nowrap;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 63.99rem) {
+  .viewCursor {
+    display: none;
+  }
+}
+
+.archiveFooter {
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(16, 16, 15, 0.12);
+  display: flex;
+  justify-content: center;
+}

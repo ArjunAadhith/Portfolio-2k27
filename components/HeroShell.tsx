@@ -1,0 +1,325 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import pre from '@/styles/preloader-experience.module.css';
+import sanc from '@/styles/sanctuary-hero.module.css';
+import ui from '@/styles/home-interface.module.css';
+import { gsap, ScrollTrigger, markReady, prefersReducedMotion } from '@/lib/motion';
+import { PortalRenderer } from '@/lib/portal-renderer';
+import { SanctuaryRenderer } from '@/lib/sanctuary-renderer';
+import { SanctuaryAudioEngine } from '@/lib/sanctuary-audio';
+import KeywordStage from './KeywordStage';
+import { profile } from '@/lib/content';
+
+type Phase = 'booting' | 'loading' | 'rupturing' | 'holding' | 'diving' | 'dissolving' | 'arriving' | 'complete' | 'fallback';
+const ACTIVE: Phase[] = ['diving', 'holding', 'dissolving', 'arriving', 'fallback', 'complete'];
+
+function liveText(p: number) {
+  if (p < 58) return 'Stabilizing the portal';
+  if (p < 84) return 'Gathering energy';
+  if (p < 100) return 'Rupture imminent';
+  return 'Crossing over';
+}
+
+export default function HeroShell({ onActive }: { onActive: (a: boolean) => void }) {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const sceneCanvas = useRef<HTMLCanvasElement>(null);
+  const portalCanvas = useRef<HTMLCanvasElement>(null);
+  const [phase, setPhase] = useState<Phase>('booting');
+  const [pct, setPct] = useState(0);
+  const [overlay, setOverlay] = useState(true);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [walk, setWalk] = useState<'start' | 'walking' | 'complete'>('start');
+  const [heroScrolling, setHeroScrolling] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const [audioSupported, setAudioSupported] = useState(true);
+  const audioRef = useRef<SanctuaryAudioEngine | null>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const active = ACTIVE.includes(phase);
+
+  useEffect(() => onActive(active), [active, onActive]);
+
+  // nav pill hides while walking through the hero
+  useEffect(() => {
+    document.documentElement.dataset.heroScrolling = String(heroScrolling);
+  }, [heroScrolling]);
+
+  /* ---------- Sanctuary hero 3D WebGL + Web Audio reactive engine ---------- */
+  useEffect(() => {
+    let r: SanctuaryRenderer | null = null;
+    const audio = new SanctuaryAudioEngine();
+    audioRef.current = audio;
+    if (typeof window === 'undefined' || (!window.AudioContext && !(window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext)) {
+      setAudioSupported(false);
+    }
+    const mobile = window.matchMedia('(max-aspect-ratio: 17/20)').matches;
+    try {
+      r = new SanctuaryRenderer(sceneCanvas.current!, mobile ? '/media/hero/hero-mobile.webp' : '/media/hero/hero-desktop.webp');
+      r.focus = mobile ? [0.5, 0.56] : [0.5, 0.62];
+      r.audioSampler = (t, dt) => audio.sample(t, dt);
+      r.onReady = () => setSceneReady(true);
+      r.start();
+      if (r.ready) setSceneReady(true);
+    } catch (err) {
+      console.error('[SanctuaryRenderer] init failed:', err);
+      r = null;
+    }
+    const shell = shellRef.current!;
+    const st = ScrollTrigger.create({
+      trigger: shell,
+      start: 'top top',
+      end: () => `+=${shell.offsetHeight - window.innerHeight}`,
+      onUpdate: (self) => {
+        if (r) r.walk = self.progress;
+        audio.setProximity(self.progress, self.isActive || self.progress < 0.98);
+        const t = window.scrollY - self.start;
+        const total = self.end - self.start;
+        setWalk(t <= 0 ? 'start' : t < total - 1 ? 'walking' : 'complete');
+        setHeroScrolling(self.isActive && window.scrollY > self.start + 2);
+      },
+      onLeave: () => {
+        setHeroScrolling(false);
+        audio.setProximity(1, false);
+      },
+      onToggle: (self) => {
+        const vis = self.isActive || self.progress < 1;
+        r?.setVisible(vis);
+        audio.setProximity(self.progress, vis);
+      },
+    });
+    const io = new IntersectionObserver(([e]) => r?.setVisible(e.isIntersecting), { threshold: 0 });
+    io.observe(shell);
+    return () => {
+      st.kill();
+      io.disconnect();
+      r?.destroy();
+      audio.destroy();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const toggleSound = async () => {
+    if (!audioRef.current) return;
+    try {
+      const playing = await audioRef.current.toggle();
+      setSoundOn(playing);
+    } catch {
+      setAudioSupported(false);
+    }
+  };
+
+  /* ---------- Hero -> About exit (pinned, scrubbed) ---------- */
+  useEffect(() => {
+    const shell = shellRef.current!;
+    const inner = innerRef.current!;
+    const back = inner.querySelector('[data-depth=back]');
+    const front = inner.querySelector('[data-depth=front]');
+    const ctx = gsap.context(() => {
+      const aboutInner = document.querySelector('[data-about-inner]') as HTMLElement | null;
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: shell, start: 'bottom bottom', end: '+=100%', scrub: 1.4, pin: shell, pinSpacing: false, anticipatePin: 1 },
+      });
+      tl.fromTo(inner, { clipPath: 'circle(150% at 50% 50%)', scale: 1, filter: 'blur(0px)', autoAlpha: 1 }, { clipPath: 'circle(0% at 50% 50%)', scale: 1.1, filter: 'blur(14px)', autoAlpha: 0, ease: 'power2.in' }, 0);
+      if (back) tl.fromTo(back, { scale: 1, yPercent: 0 }, { scale: 1.06, yPercent: -2, ease: 'power1.in' }, 0);
+      if (front) tl.fromTo(front, { scale: 1, yPercent: 0, autoAlpha: 1 }, { scale: 1.34, yPercent: -12, autoAlpha: 0, ease: 'power2.in' }, 0);
+      if (aboutInner)
+        tl.fromTo(
+          aboutInner,
+          { scale: 1.12, filter: 'blur(10px)', autoAlpha: 0.15 },
+          {
+            scale: 1,
+            filter: 'blur(0px)',
+            autoAlpha: 1,
+            ease: 'power2.out',
+            onUpdate() {
+              aboutInner.dataset.ghost = String(Number(gsap.getProperty(aboutInner, 'opacity')) < 0.5);
+            },
+          },
+          0.12
+        );
+    });
+    return () => ctx.revert();
+  }, []);
+
+  /* ---------- Portal intro sequence ---------- */
+  useEffect(() => {
+    const reduced = prefersReducedMotion();
+    let renderer: PortalRenderer | null = null;
+    const state = { progress: 0, rupture: 0, palette: 0, dive: 0, dissolve: 0 };
+    let lastPct = -1;
+    const sync = () => {
+      const t = Math.round(100 * Math.min(1, Math.max(0, state.progress)));
+      if (t !== lastPct) {
+        lastPct = t;
+        setPct(t);
+      }
+      if (renderer) Object.assign(renderer.state, state);
+    };
+    const finish = () => {
+      markReady();
+      requestAnimationFrame(() => {
+        renderer?.destroy();
+        renderer = null;
+        setPhase('complete');
+        setOverlay(false);
+        ScrollTrigger.refresh();
+      });
+    };
+    if (reduced) {
+      setPct(100);
+      setPhase('arriving');
+      gsap.to(overlayRef.current, { opacity: 0, duration: 0.15, onComplete: finish });
+      return;
+    }
+    const runFallback = () => {
+      renderer?.destroy();
+      renderer = null;
+      setPhase('fallback');
+      const tl = gsap.timeline({ onComplete: finish });
+      tl.to(state, { progress: 1, rupture: 1, palette: 1, duration: 0.5, ease: 'sine.inOut', onUpdate: sync });
+      tl.to(overlayRef.current, { opacity: 0, duration: 0.62, ease: 'power2.out' }, 0.12);
+      tl.call(() => setPhase('arriving'), [], 0.28);
+    };
+    try {
+      renderer = new PortalRenderer(portalCanvas.current!);
+      renderer.start();
+    } catch {
+      runFallback();
+      return;
+    }
+    let started = false;
+    const fallbackTimer = window.setTimeout(() => {
+      if (!started) runFallback();
+    }, 900);
+    let tl: gsap.core.Timeline | null = null;
+    renderer.onFirstFrame = () => {
+      started = true;
+      window.clearTimeout(fallbackTimer);
+      setPhase('loading');
+      tl = gsap.timeline({ onComplete: finish });
+      tl.to(state, { progress: 0.38, duration: 0.75, ease: 'power1.out', onUpdate: sync }, 0);
+      tl.to(state, { palette: 1, duration: 1.45, ease: 'sine.inOut', onUpdate: sync }, 0.15);
+      tl.to(state, { rupture: 0.32, duration: 0.72, ease: 'sine.inOut', onUpdate: sync, onStart: () => setPhase('rupturing') }, 0.55);
+      tl.to(state, { progress: 0.66, duration: 0.55, ease: 'sine.inOut', onUpdate: sync }, 0.75);
+      tl.to(state, { progress: 0.89, duration: 0.42, ease: 'power1.inOut', onUpdate: sync }, 1.3);
+      tl.to(state, { progress: 1, rupture: 1, duration: 0.36, ease: 'power3.in', onUpdate: sync }, 1.72);
+      tl.to(state, { dive: 1, duration: 0.46, ease: 'power2.in', onUpdate: sync, onStart: () => setPhase('diving') }, 1.96);
+      tl.call(
+        () => {
+          setPct(100);
+          setPhase('holding');
+          tl?.pause();
+          ScrollTrigger.refresh();
+          requestAnimationFrame(() => requestAnimationFrame(() => tl?.resume()));
+        },
+        [],
+        2.08
+      );
+      tl.to(state, { dissolve: 1, duration: 0.82, ease: 'power2.inOut', onUpdate: sync, onStart: () => setPhase('dissolving') }, 2.12);
+      tl.call(() => {
+        renderer?.suspend();
+        setPhase('arriving');
+      }, [], 2.94);
+      tl.to(overlayRef.current, { opacity: 0, duration: 0.18, ease: 'none' }, 2.96);
+    };
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      tl?.kill();
+      renderer?.destroy();
+    };
+  }, []);
+
+  const startCueVisible = active && walk === 'start';
+
+  return (
+    <>
+      <div ref={shellRef} className={pre.shell} data-phase={phase} data-scene="hero" data-hero-animation="sanctuary">
+        <div className={pre.arrival} aria-hidden="true">
+          <div ref={innerRef} className={pre.arrivalScale} data-hero-inner="true">
+            <div className={sanc.scene} data-effect-state={sceneReady ? 'ready' : 'waiting'} data-depth="back" aria-hidden="true">
+              <picture className={sanc.poster}>
+                <source media="(max-aspect-ratio: 17/20)" srcSet="/media/hero/hero-mobile.webp" />
+                <img src="/media/hero/hero-desktop.webp" alt="" decoding="async" />
+              </picture>
+              <canvas ref={sceneCanvas} className={sanc.canvas} tabIndex={-1} />
+            </div>
+            <div className={ui.interface} data-active={active} data-depth="front">
+              <div className={ui.heroCopy}>
+                <div className={ui.heroText}>
+                  <h1 className={ui.title}>
+                    <span className={ui.name}>{profile.heroName}.</span>
+                    <span className={ui.role}>{profile.role}</span>
+                  </h1>
+                  <p className={ui.focus}>
+                    <span className={ui.focusOriginal}>
+                      <span className={ui.focusLead}>{profile.focusLead}</span>
+                      <KeywordStage
+                        words={profile.keywords}
+                        active={active}
+                        className={ui.keywordStage}
+                        wordClassName={ui.keywordWord}
+                        baselineClassName={ui.keywordBaseline}
+                      />
+                    </span>
+                  </p>
+                  <p className={`${ui.scrollCue} ${ui.startScrollCue}`} data-visible={startCueVisible} aria-hidden="true">
+                    <svg viewBox="0 0 12 20" aria-hidden="true">
+                      <path d="M6 2v14M2 12l4 4 4-4" />
+                    </svg>
+                    <span className={ui.scrollCueMouse}>Scroll to explore</span>
+                    <span className={ui.scrollCueTouch}>Swipe to explore</span>
+                  </p>
+                </div>
+              </div>
+              {audioSupported && (
+                <button
+                  type="button"
+                  className={ui.soundToggle}
+                  data-active={active}
+                  data-playing={soundOn}
+                  aria-pressed={soundOn}
+                  aria-label={soundOn ? 'Mute ambient reactive audio' : 'Enable ambient reactive audio'}
+                  onClick={toggleSound}
+                >
+                  <span className={ui.soundBars} aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+                </button>
+              )}
+              <p className={`${ui.edgeCredit} ${ui.madeBy}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9Z" />
+                </svg>
+                <span>Arjun Aadhith · © 2026</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p className={`${ui.scrollCue} ${ui.walkScrollCue}`} data-visible={heroScrolling && walk === 'walking'} aria-hidden="true">
+        <span className={ui.scrollCueMouse}>Keep scrolling</span>
+        <span className={ui.scrollCueTouch}>Keep swiping</span>
+        <svg viewBox="0 0 12 20" aria-hidden="true">
+          <path d="M6 2v14M2 12l4 4 4-4" />
+        </svg>
+      </p>
+      {overlay && (
+        <div ref={overlayRef} className={pre.overlay} data-phase={phase} data-preloader-overlay="true">
+          {phase === 'fallback' && <div className={pre.fallbackPortal} />}
+          <canvas ref={portalCanvas} className={pre.canvas} data-portal-canvas="true" tabIndex={-1} />
+          <div className={pre.hud} role="progressbar" aria-label="Portal intro sequence" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+            <span className={pre.percentage}>{String(pct).padStart(3, '0')}%</span>
+            <span className={pre.visuallyHidden} aria-live="polite">
+              {liveText(pct)}
+            </span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

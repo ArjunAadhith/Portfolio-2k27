@@ -1,0 +1,287 @@
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.closeFloat {
+  position: fixed;
+  top: clamp(18px, 2.6vh, 28px);
+  right: clamp(18px, 2.6vw, 32px);
+  z-index: 130;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(10, 10, 10, 0.22);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  padding: 0;
+  transition: transform 0.32s var(--ease-editorial), background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+
+.closeFloat span {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 1.7px;
+  border-radius: 1px;
+  background: #0a0a0a;
+}
+
+.closeFloat span:first-child {
+  transform: rotate(45deg);
+}
+
+.closeFloat span:last-child {
+  transform: rotate(-45deg);
+}
+
+.closeFloat:hover,
+.closeFloat:focus-visible {
+  background: #0a0a0a;
+  border-color: #0a0a0a;
+  transform: rotate(90deg) scale(1.06);
+}
+
+.closeFloat:hover span,
+.closeFloat:focus-visible span {
+  background: #ffffff;
+}
+
+.page[data-theme='kfc'] .closeFloat {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(228, 0, 43, 0.76);
+}
+
+.page[data-theme='kfc'] .closeFloat span {
+  background: #ffffff;
+}
+
+.page[data-theme='kfc'] .closeFloat:hover,
+.page[data-theme='kfc'] .closeFloat:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.page[data-theme='kfc'] .closeFloat:hover span,
+.page[data-theme='kfc'] .closeFloat:focus-visible span {
+  background: #e4002b;
+}
+
+/* Exact arjunaadhith.com stack container */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--cs-gap, 0px);
+  padding: 80px 40px 0;
+}
+
+.slideWrap {
+  width: 100%;
+  max-width: 1100px;
+  border-radius: var(--cs-radius, 0px);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--stagger, 0s),
+    transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--stagger, 0s);
+}
+
+.slideWrap[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slideMedia {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.figmaWrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.figma {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+}
+
+/* Exact arjunaadhith.com footer & Back to Portfolio pill */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 72px 40px 64px;
+  gap: 48px;
+}
+
+.footerLine {
+  width: 100%;
+  max-width: 1100px;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.page[data-theme='pgian'] .footerLine {
+  background: rgba(10, 10, 10, 0.3);
+}
+
+.page[data-theme='kfc'] .footerLine {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.backBtn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 52px;
+  padding: 0 10px 0 28px;
+  background: transparent;
+  color: #1a1a1a;
+  border: 1.5px solid #c4c4c4;
+  border-radius: 100px;
+  font-family: var(--font-major);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.36s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.backBtn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #111111;
+  transform: translateY(102%);
+  transition: transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.backBtn:hover,
+.backBtn:focus-visible {
+  color: #ffffff;
+  border-color: #111111;
+}
+
+.backBtn:hover::before,
+.backBtn:focus-visible::before {
+  transform: translateY(0);
+}
+
+.backLabel {
+  margin-right: 12px;
+}
+
+.backArrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.07);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.backBtn:hover .backArrow,
+.backBtn:focus-visible .backArrow {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateX(-2px);
+}
+
+/* Pgian dark outline on bright lime gradient */
+.page[data-theme='pgian'] .backBtn {
+  color: #0a0a0a;
+  border: 1px solid #0a0a0a;
+}
+
+.page[data-theme='pgian'] .backBtn::before {
+  background: #0a0a0a;
+}
+
+.page[data-theme='pgian'] .backArrow {
+  background: rgba(10, 10, 10, 0.08);
+}
+
+.page[data-theme='pgian'] .backBtn:hover .backArrow {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* KFC crisp white pill on #E4002B red */
+.page[data-theme='kfc'] .backBtn {
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+
+.page[data-theme='kfc'] .backBtn::before {
+  background: #ffffff;
+}
+
+.page[data-theme='kfc'] .backBtn:hover,
+.page[data-theme='kfc'] .backBtn:focus-visible {
+  color: #e4002b;
+  border-color: #ffffff;
+}
+
+.page[data-theme='kfc'] .backArrow {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.page[data-theme='kfc'] .backBtn:hover .backArrow {
+  background: rgba(228, 0, 43, 0.12);
+}
+
+@media (max-width: 768px) {
+  .stack {
+    padding: 80px 20px 0;
+    gap: calc(var(--cs-gap, 0px) * 0.67);
+  }
+  .slideWrap {
+    border-radius: calc(var(--cs-radius, 0px) * 0.7);
+  }
+  .figmaWrap {
+    border-radius: 24px;
+  }
+  .footer {
+    padding: 56px 20px 52px;
+    gap: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stack {
+    padding: 72px 14px 0;
+    gap: calc(var(--cs-gap, 0px) * 0.5);
+  }
+  .slideWrap {
+    border-radius: calc(var(--cs-radius, 0px) * 0.5);
+  }
+  .figmaWrap {
+    border-radius: 16px;
+  }
+  .footer {
+    padding: 44px 14px 44px;
+    gap: 28px;
+  }
+}

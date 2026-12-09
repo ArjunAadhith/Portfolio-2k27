@@ -1,0 +1,26 @@
+.night{z-index:0;height:var(--screen);margin:0;margin-bottom:calc(-1*var(--screen));background:var(--color-sky);pointer-events:none;position:sticky;top:0;overflow:hidden}
+.canvasLayers{pointer-events:none;position:absolute;inset:0}
+.canvas,.still{pointer-events:auto;touch-action:pan-y pinch-zoom;opacity:0;width:100%;height:100%;display:block;position:absolute;inset:0}
+.night[data-renderer=ready] .canvas,.night[data-renderer=fallback] .still{opacity:1}
+.night[data-renderer=fallback] .canvas{display:none}
+.motionControl{z-index:10;right:var(--page-gutter);bottom:calc(var(--nav-rail-clearance) + env(safe-area-inset-bottom,0px));width:min(22rem,100vw - 2*var(--page-gutter));box-sizing:border-box;color:var(--color-gallery-paper);pointer-events:none;background:0 0;justify-items:end;gap:.45rem;padding:0;display:grid;position:fixed}
+.motionControl[data-visible=true]{animation:.42s cubic-bezier(.2,.75,.25,1) motionControlEnter}
+.motionControl[data-state=active]{width:max-content;max-width:calc(100vw - 2*var(--page-gutter));grid-template-columns:auto auto;place-items:center start;gap:.5rem}
+.motionControl[data-visible=false]{visibility:hidden}
+.motionCopy{color:#ebebebc2;text-align:right;text-wrap:pretty;max-width:34ch;margin:0;padding:0;font-size:.72rem;line-height:1.4}
+.motionCopyActive{color:#ebebebd6;letter-spacing:.015em;white-space:normal;overflow-wrap:anywhere;background:0 0;border:1px solid #8bb1789e;align-items:center;max-width:100%;padding:.27rem .42rem;font-size:.62rem;line-height:1.2;animation:.28s both motionStatusEnter;display:flex}
+.visuallyHidden{clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}
+.motionButton{isolation:isolate;overflow-wrap:anywhere;max-width:100%;min-height:2.75rem;color:var(--color-gallery-paper);font:inherit;letter-spacing:.01em;pointer-events:auto;cursor:pointer;transition:border-color .18s ease,color .12s var(--ease-out),opacity .18s ease;background:0 0;border:1px solid #ebebeb52;justify-content:center;align-items:center;padding:.55rem .8rem;font-size:.72rem;line-height:1.2;display:inline-flex;position:relative;overflow:hidden}
+.motionButton:before{z-index:-1;background:var(--color-gallery-paper);content:"";transform-origin:100%;transition:transform .18s cubic-bezier(.22,1,.36,1);position:absolute;inset:0;transform:scaleX(0)}
+@media (hover:hover) and (pointer:fine){.motionButton:not([aria-disabled=true]):hover{color:var(--color-ink);border-color:#ebebeb94;transition-delay:35ms}.motionButton:not([aria-disabled=true]):hover:before{transform-origin:0;transition-duration:.24s;transform:scaleX(1)}}
+.motionButton:focus-visible{border-color:var(--color-gallery-paper);color:var(--color-ink);outline:1px solid var(--color-gallery-paper);outline-offset:3px}
+.motionButton:focus-visible:before{transform-origin:0;transition-duration:.24s;transform:scaleX(1)}
+.motionButton[aria-disabled=true]{cursor:wait;opacity:.65}
+.motionControl[data-state=active] .motionButton{color:#ebebeb9e;letter-spacing:.01em;background:0 0;border:0;min-height:2.75rem;padding:.55rem .15rem;font-size:.6rem;transition:color .18s;animation:.32s 40ms both motionStatusEnter}
+.motionControl[data-state=active] .motionButton:before{display:none}
+@media (hover:hover) and (pointer:fine){.motionControl[data-state=active] .motionButton:hover{color:var(--color-gallery-paper)}}
+.motionControl[data-state=active] .motionButton:focus-visible{color:var(--color-gallery-paper)}
+.description{clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.motionControl,.motionCopyActive,.motionButton,.motionButton:before{transition:none;animation:none}}
+@keyframes motionControlEnter{0%{opacity:0;transform:translateY(.45rem)}to{opacity:1;transform:translate(0,0)}}
+@keyframes motionStatusEnter{0%{opacity:0;transform:translateY(.15rem)}to{opacity:1;transform:translate(0,0)}}

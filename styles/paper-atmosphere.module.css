@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Global Light-Paper Shimmering Film-Grain Atmosphere (1:1 suho.studio)
+   Fixed multiply noise overlay active across all light gallery-paper sections
+   ========================================================================== */
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+  opacity: var(--grain-strength, 0.6);
+  transition: opacity var(--duration-normal, 0.36s) var(--ease-out, ease-out);
+}
+
+.atmosphere[data-active='false'] {
+  opacity: 0;
+}
+
+.noise {
+  position: absolute;
+  inset: calc(-0.5 * var(--screen)) -50vw;
+  width: 200vw;
+  height: calc(2 * var(--screen));
+  pointer-events: none;
+  overflow: hidden;
+  will-change: transform;
+  animation: 0.2s steps(2, end) infinite paper-atmosphere-shift;
+}
+
+.noise::before {
+  content: '';
+  display: block;
+  width: 174vmax;
+  aspect-ratio: 1;
+  background-image: url('/media/cover-grain-tile.webp');
+  background-position: 0 0;
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noise {
+    animation: none;
+  }
+}
+
+@keyframes paper-atmosphere-shift {
+  0% {
+    transform: translate(0, 0);
+  }
+  10% {
+    transform: translate(-5vw, -5svh);
+  }
+  20% {
+    transform: translate(-10vw, 5svh);
+  }
+  30% {
+    transform: translate(5vw, -10svh);
+  }
+  40% {
+    transform: translate(-5vw, 15svh);
+  }
+  50% {
+    transform: translate(-10vw, 5svh);
+  }
+  60% {
+    transform: translate(15vw, 0);
+  }
+  70% {
+    transform: translate(0, 10svh);
+  }
+  80% {
+    transform: translate(-15vw, 0);
+  }
+  90% {
+    transform: translate(10vw, 5svh);
+  }
+  to {
+    transform: translate(5vw, 0);
+  }
+}

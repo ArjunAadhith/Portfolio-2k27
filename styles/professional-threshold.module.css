@@ -1,0 +1,10 @@
+.threshold{z-index:5;visibility:hidden;opacity:0;pointer-events:none;isolation:isolate;position:absolute;inset:0;overflow:hidden}
+.blackField,.whiteField{isolation:isolate;position:absolute;inset:0;overflow:hidden}
+.blackField{z-index:0;color:var(--color-paper);background:var(--color-void)}
+.whiteField{z-index:1;clip-path:polygon(0% 100%,0% 100%,0% 100%,0% 100%,0% 100%,0% 100%,0% 100%,0% 100%);will-change:clip-path}
+.trail{z-index:1;position:absolute;inset:0;overflow:hidden}
+.trailItem{width:var(--trail-width);aspect-ratio:var(--trail-ratio);border-radius:var(--trail-radius,0);background:transparent;box-shadow:none;opacity:0;visibility:hidden;will-change:transform,opacity;margin:0;position:absolute;top:0;left:0;overflow:hidden}
+.trailVideo{object-fit:cover;filter:saturate(.84)contrast(1.03);width:100%;height:100%;border-radius:inherit;display:block}
+.blackField .trailItem{filter:drop-shadow(0 1.4rem 2.8rem rgba(0,0,0,.52))}
+.whiteField .trailItem{filter:drop-shadow(0 1rem 2rem rgba(17,17,16,.14))}
+@media (prefers-reduced-motion:reduce){.threshold{display:none}}

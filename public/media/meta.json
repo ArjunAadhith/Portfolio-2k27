@@ -1,0 +1,530 @@
+{
+ "about/about.webp": [
+  1800,
+  1927
+ ],
+ "about/bg1.webp": [
+  1800,
+  1013
+ ],
+ "about/logo.webp": [
+  103,
+  115
+ ],
+ "about/profile.webp": [
+  583,
+  653
+ ],
+ "fe/codefest.webp": [
+  1800,
+  1035
+ ],
+ "fe/flixora.webp": [
+  1800,
+  1035
+ ],
+ "fe/paradize.webp": [
+  1800,
+  1035
+ ],
+ "fe/rideease.webp": [
+  1800,
+  1035
+ ],
+ "frames/buildo/0.webp": [
+  1800,
+  1736
+ ],
+ "frames/buildo/1.webp": [
+  1800,
+  2888
+ ],
+ "frames/buildo/2.webp": [
+  1800,
+  981
+ ],
+ "frames/buildo/3.webp": [
+  1800,
+  2259
+ ],
+ "frames/buildo/4.webp": [
+  1800,
+  5424
+ ],
+ "frames/buildo/5.webp": [
+  1800,
+  2246
+ ],
+ "frames/buildo/6.webp": [
+  1800,
+  3884
+ ],
+ "frames/buildo/7.webp": [
+  1800,
+  3415
+ ],
+ "frames/buildo/8.webp": [
+  1800,
+  2375
+ ],
+ "frames/buildo/9.webp": [
+  1800,
+  2916
+ ],
+ "frames/kfc/0.webp": [
+  1800,
+  1370
+ ],
+ "frames/kfc/1.webp": [
+  1800,
+  1051
+ ],
+ "frames/kfc/2.webp": [
+  1800,
+  915
+ ],
+ "frames/kfc/3.webp": [
+  1800,
+  2247
+ ],
+ "frames/kfc/4.webp": [
+  1800,
+  4090
+ ],
+ "frames/kfc/5.webp": [
+  1800,
+  1939
+ ],
+ "frames/kfc/6.webp": [
+  1800,
+  1064
+ ],
+ "frames/kfc/7.webp": [
+  1800,
+  843
+ ],
+ "frames/kfc/8.webp": [
+  1800,
+  1624
+ ],
+ "frames/kfc/9.webp": [
+  1800,
+  2705
+ ],
+ "frames/pgian/0.webp": [
+  1800,
+  1456
+ ],
+ "frames/pgian/1.webp": [
+  1800,
+  1886
+ ],
+ "frames/pgian/2.webp": [
+  1800,
+  2329
+ ],
+ "frames/pgian/3.webp": [
+  1800,
+  2826
+ ],
+ "frames/pgian/4.webp": [
+  1800,
+  2080
+ ],
+ "frames/pgian/5.webp": [
+  1800,
+  2043
+ ],
+ "frames/pgian/6.webp": [
+  1800,
+  1482
+ ],
+ "frames/pgian/7.webp": [
+  1800,
+  1761
+ ],
+ "frames/pgian/8.webp": [
+  1800,
+  1153
+ ],
+ "frames/pgian/9.webp": [
+  1800,
+  3571
+ ],
+ "frames/stucor/0.webp": [
+  1800,
+  1218
+ ],
+ "frames/stucor/1.webp": [
+  1800,
+  1426
+ ],
+ "frames/stucor/2.webp": [
+  1800,
+  2186
+ ],
+ "frames/stucor/3.webp": [
+  1800,
+  1635
+ ],
+ "frames/stucor/4.webp": [
+  1800,
+  2284
+ ],
+ "frames/stucor/5.webp": [
+  1800,
+  1526
+ ],
+ "frames/stucor/6.webp": [
+  1440,
+  1634
+ ],
+ "frames/stucor/7.webp": [
+  1440,
+  2049
+ ],
+ "frames/stucor/8.webp": [
+  1440,
+  1634
+ ],
+ "frames/stucor/9.webp": [
+  1440,
+  1634
+ ],
+ "frames/swayam/0.webp": [
+  1800,
+  1524
+ ],
+ "frames/swayam/1.webp": [
+  1800,
+  1235
+ ],
+ "frames/swayam/2.webp": [
+  1800,
+  1490
+ ],
+ "frames/swayam/3.webp": [
+  1800,
+  1991
+ ],
+ "frames/swayam/4.webp": [
+  1800,
+  1805
+ ],
+ "frames/swayam/5.webp": [
+  1800,
+  2180
+ ],
+ "frames/swayam/6.webp": [
+  1800,
+  1864
+ ],
+ "frames/swayam/7.webp": [
+  1800,
+  2895
+ ],
+ "frames/swayam/8.webp": [
+  1800,
+  1621
+ ],
+ "frames/swayam/9.webp": [
+  1800,
+  2121
+ ],
+ "frames/tnstc/0.webp": [
+  1800,
+  1064
+ ],
+ "frames/tnstc/1.webp": [
+  1800,
+  1064
+ ],
+ "frames/tnstc/2.webp": [
+  1800,
+  1118
+ ],
+ "frames/tnstc/3.webp": [
+  1800,
+  1675
+ ],
+ "frames/tnstc/4.webp": [
+  1800,
+  1572
+ ],
+ "frames/tnstc/5.webp": [
+  1800,
+  2547
+ ],
+ "frames/tnstc/6.webp": [
+  1800,
+  1517
+ ],
+ "frames/tnstc/7.webp": [
+  1800,
+  3165
+ ],
+ "frames/tnstc/8.webp": [
+  1800,
+  1645
+ ],
+ "frames/tnstc/9.webp": [
+  1800,
+  12107
+ ],
+ "hobbies/anime.webp": [
+  736,
+  981
+ ],
+ "hobbies/calisthenics.webp": [
+  1080,
+  1078
+ ],
+ "hobbies/cycle.webp": [
+  1032,
+  1524
+ ],
+ "hobbies/draw.webp": [
+  736,
+  981
+ ],
+ "hobbies/edit.webp": [
+  900,
+  1200
+ ],
+ "hobbies/guitar.webp": [
+  736,
+  981
+ ],
+ "hobbies/play.webp": [
+  736,
+  981
+ ],
+ "hobbies/song.webp": [
+  828,
+  1029
+ ],
+ "ill/i1.webp": [
+  1800,
+  1470
+ ],
+ "ill/i10.webp": [
+  1122,
+  1402
+ ],
+ "ill/i11.webp": [
+  1792,
+  2390
+ ],
+ "ill/i2.webp": [
+  1400,
+  1800
+ ],
+ "ill/i3.webp": [
+  1280,
+  1280
+ ],
+ "ill/i4.webp": [
+  1800,
+  1496
+ ],
+ "ill/i5.webp": [
+  1488,
+  2091
+ ],
+ "ill/i6.webp": [
+  1800,
+  1800
+ ],
+ "ill/i7.webp": [
+  1002,
+  1280
+ ],
+ "ill/i8.webp": [
+  1800,
+  1800
+ ],
+ "ill/i9.webp": [
+  1682,
+  2528
+ ],
+ "logos/aspira.webp": [
+  276,
+  276
+ ],
+ "logos/duhzine.webp": [
+  200,
+  200
+ ],
+ "logos/emc.webp": [
+  900,
+  900
+ ],
+ "logos/gbtech.webp": [
+  300,
+  300
+ ],
+ "logos/nsic.webp": [
+  900,
+  1209
+ ],
+ "logos/zoho.webp": [
+  1800,
+  774
+ ],
+ "multi/car-game.gif": [
+  1280,
+  618
+ ],
+ "multi/dddas.gif": [
+  1254,
+  734
+ ],
+ "multi/duplicate-finder.webp": [
+  1800,
+  876
+ ],
+ "multi/m1.webp": [
+  400,
+  250
+ ],
+ "multi/m2.webp": [
+  644,
+  359
+ ],
+ "multi/m3.webp": [
+  800,
+  600
+ ],
+ "multi/m4.webp": [
+  644,
+  359
+ ],
+ "multi/m5.webp": [
+  644,
+  359
+ ],
+ "multi/old-portfolio.gif": [
+  1894,
+  926
+ ],
+ "multi/rideease.webp": [
+  1800,
+  1013
+ ],
+ "multi/thl.webp": [
+  1800,
+  1013
+ ],
+ "multi/wallstack.gif": [
+  1200,
+  508
+ ],
+ "projects/buildo-1.webp": [
+  1800,
+  1263
+ ],
+ "projects/buildo-2.webp": [
+  1800,
+  2111
+ ],
+ "projects/buildo.webp": [
+  2400,
+  1380
+ ],
+ "projects/kfc-1.webp": [
+  1800,
+  1250
+ ],
+ "projects/kfc-2.webp": [
+  1800,
+  1250
+ ],
+ "projects/kfc.webp": [
+  2400,
+  1380
+ ],
+ "projects/pgian-1.webp": [
+  1800,
+  1251
+ ],
+ "projects/pgian-2.webp": [
+  1800,
+  1251
+ ],
+ "projects/pgian.webp": [
+  2400,
+  1380
+ ],
+ "projects/stucor-1.webp": [
+  1800,
+  1168
+ ],
+ "projects/stucor-2.webp": [
+  1800,
+  2539
+ ],
+ "projects/stucor.webp": [
+  2400,
+  1373
+ ],
+ "projects/swayam-1.webp": [
+  1800,
+  1829
+ ],
+ "projects/swayam-2.webp": [
+  1800,
+  1304
+ ],
+ "projects/swayam.webp": [
+  1263,
+  726
+ ],
+ "projects/tnstc-1.webp": [
+  1800,
+  1313
+ ],
+ "projects/tnstc-2.webp": [
+  1800,
+  1064
+ ],
+ "projects/tnstc.webp": [
+  1263,
+  726
+ ],
+ "ui/1.webp": [
+  664,
+  379
+ ],
+ "ui/2.webp": [
+  664,
+  379
+ ],
+ "ui/3.webp": [
+  664,
+  379
+ ],
+ "ui/4.webp": [
+  664,
+  379
+ ],
+ "ui/5.webp": [
+  664,
+  379
+ ],
+ "ui/6.webp": [
+  664,
+  379
+ ],
+ "ui/7.webp": [
+  664,
+  379
+ ],
+ "ui/8.webp": [
+  664,
+  379
+ ],
+ "ui/9.webp": [
+  664,
+  379
+ ]
+}

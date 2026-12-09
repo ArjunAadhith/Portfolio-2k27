@@ -1,0 +1,4 @@
+.text{min-width:0;max-width:100%}
+.source{clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}
+.text[data-translated=true]>.source{clip-path:none;white-space:normal;overflow-wrap:anywhere;width:auto;height:auto;position:static;overflow:visible}
+.text[data-translated=true]>.original{display:none}

@@ -1,0 +1,204 @@
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/syne/700.css';
+@import '@fontsource/cinzel/500.css';
+
+@font-face {
+  font-family: 'Figtree Variable';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/Figtree.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Figtree Variable';
+  font-style: italic;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/Figtree-Italic.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: Unkempt;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Unkempt-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: Unkempt;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Unkempt-Bold.woff2') format('woff2');
+}
+
+:root {
+  --color-paper: #f3f3ef;
+  --color-gallery-paper: #ebebeb;
+  --color-ink: #10100f;
+  --color-blue: #2f53ff;
+  --color-purple: #7d3fef;
+  --color-blue-soft: #99a8ff;
+  --color-cyan: #19d9f3;
+  --color-cyan-soft: #8decf8;
+  --color-night: #020b18;
+  --color-void: #01040b;
+  --color-sky: #020408;
+  --grain-strength: 0.6;
+  --color-line: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --color-muted: color-mix(in srgb, var(--color-ink) 60%, transparent);
+  --color-paper-muted: color-mix(in srgb, var(--color-paper) 76%, transparent);
+  --font-major: 'Figtree Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-film-magazine: 'Bebas Neue', var(--font-major);
+  --font-film-reze: 'Syne', var(--font-major);
+  --font-film-silksong: 'Cinzel', Georgia, serif;
+  --font-weight-regular: 400;
+  --font-weight-interface: 500;
+  --font-weight-display: 600;
+  --font-weight-strong: 700;
+  --tracking-label: 0.07em;
+  --tracking-display: -0.083em;
+  --leading-solid: 0.84;
+  --leading-tight: 0.96;
+  --leading-reading: 1.42;
+  --type-label: clamp(0.625rem, 0.589286rem + 0.178571vw, 0.75rem);
+  --type-interface: clamp(0.75rem, 0.714286rem + 0.178571vw, 0.875rem);
+  --type-body: clamp(0.95rem, 0.9rem + 0.25vw, 1.125rem);
+  --type-heading: clamp(2.25rem, 1.35rem + 4.5vw, 5.4rem);
+  --type-display: clamp(3.3rem, 1.52857rem + 8.85714vw, 9.5rem);
+  --page-gutter: clamp(1rem, 0.571429rem + 2.14286vw, 2.5rem);
+  --screen: 100vh;
+  --browser-chrome: 0px;
+  --nav-rail-inset: clamp(2.2rem, 1.8rem + 2vw, 3.6rem);
+  --nav-rail-height: 3.4rem;
+  --nav-rail-clearance: calc(var(--nav-rail-inset) + var(--nav-rail-height) + var(--browser-chrome));
+  --section-space: clamp(3rem, 2.14286rem + 4.28571vw, 6rem);
+  --duration-instant: 0.1s;
+  --duration-fast: 0.18s;
+  --duration-normal: 0.36s;
+  --duration-slow: 0.64s;
+  --duration-cinematic: 0.96s;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-editorial: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-aperture: cubic-bezier(0.62, 0.04, 0.14, 1);
+  --layer-base: 0;
+  --layer-content: 1;
+  --layer-navigation: 20;
+  --layer-overlay: 40;
+  --layer-preloader: 60;
+}
+
+@supports (height: 100lvh) {
+  :root {
+    --screen: 100lvh;
+    --browser-chrome: calc(100lvh - 100svh);
+  }
+}
+
+.sr-only {
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  position: absolute;
+  overflow: hidden;
+}
+
+:where(*) {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  color-scheme: light;
+  background: var(--color-void);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  min-height: 100%;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+#main-content {
+  overflow-x: clip;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  min-width: min(20rem, 100vw);
+  min-height: 100vh;
+  color: var(--color-ink);
+  background: var(--color-void);
+  font-family: var(--font-major);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+:where(img, picture, video, canvas, svg) {
+  max-inline-size: 100%;
+  display: block;
+}
+:where(button, input, textarea, select) {
+  color: inherit;
+  font: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 0.25rem;
+}
+::selection {
+  color: var(--color-paper);
+  background: var(--color-blue);
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+@keyframes cue-nudge {
+  0%,
+  to {
+    opacity: 0.45;
+    transform: translateY(-12%);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(12%);
+  }
+}
+@keyframes scroll-cue-step {
+  0%,
+  65%,
+  to {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(0.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
