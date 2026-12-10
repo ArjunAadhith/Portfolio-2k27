@@ -584,7 +584,7 @@ export const offTheClock = {
       titleStyle: 'ransom',
       kicker: 'Game development experiment — a fast-paced arcade highway racer designed and built from scratch to play right in the browser.',
       cut: 'dissolve',
-      media: '/media/multi/highway-rush.webp',
+      media: '/media/multi/highway-rush.gif',
       href: 'https://mini-car-game.netlify.app/',
       ratio: '4 / 3',
       theme: { paper: '#0f0709', ink: '#f8f5f0', accent: '#dc1c24', glow: '#d41c24', font: 'var(--font-film-magazine)', titleCase: 'uppercase', tracking: '-0.02em', scale: 0.86 },
