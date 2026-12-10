@@ -87,6 +87,7 @@
 
 .ringCard {
   --ring-card-w: clamp(14.5rem, 20vw, 19rem);
+  --focus: 0;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -98,19 +99,13 @@
   overflow: hidden;
   background: #0e1118;
   box-shadow:
-    0 1rem 2.2rem rgba(16, 16, 15, 0.12),
-    0 0 0 1px rgba(16, 16, 15, 0.08);
+    0 calc(1rem + var(--focus) * 0.9rem) calc(2.2rem + var(--focus) * 1.6rem) rgba(16, 16, 15, calc(0.12 + var(--focus) * 0.12)),
+    0 0 0 calc(1px + var(--focus) * 1px) rgba(47, 83, 255, calc(var(--focus) * 0.92)),
+    0 0 calc(var(--focus) * 2.2rem) rgba(47, 83, 255, calc(var(--focus) * 0.2));
   text-decoration: none;
   backface-visibility: hidden;
   will-change: transform, opacity;
-  transition: box-shadow 0.36s var(--ease-out);
-}
-
-.ringCard[data-front='true'] {
-  box-shadow:
-    0 2rem 4rem rgba(16, 16, 15, 0.24),
-    0 0 0 2px var(--color-blue),
-    0 0 2.4rem rgba(47, 83, 255, 0.22);
+  transition: box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ringCard[data-studio='true'] {
@@ -130,7 +125,8 @@
   object-fit: cover;
   display: block;
   pointer-events: none;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(calc(1 + var(--focus) * 0.045));
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ringCard[data-studio='true'] .ringImg {
@@ -138,9 +134,8 @@
   padding: 0.5rem;
 }
 
-.ringCard[data-front='true'] .ringImg,
 .ringCard:hover .ringImg {
-  transform: scale(1.045);
+  transform: scale(1.05);
 }
 
 .ringLabel {
@@ -180,18 +175,20 @@
   text-overflow: ellipsis;
 }
 
-/* Fixed-height centered typewriter title slot — zero layout jump between selections */
+/* Fixed-height centered typewriter title slot — smooth glide & fade, zero layout jump */
 .activeSlot {
   min-height: 1.85rem;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  transition: opacity 0.2s var(--ease-out);
+  transform: translateY(0);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .activeSlot[data-selected='false'] {
   opacity: 0;
+  transform: translateY(4px);
 }
 
 .activePlaceholder {

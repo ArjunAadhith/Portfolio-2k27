@@ -249,7 +249,7 @@ export default function ExploreMore() {
       const w = stage.clientWidth || window.innerWidth || 1200;
       const isCompact = w < 640;
       const cardW = cardRefs.current[0]?.offsetWidth || (isCompact ? Math.min(250, Math.max(205, w * 0.6)) : 280);
-      const R = cardW * (isCompact ? 2.18 : 2.34);
+      const R = (cardW * (isCompact ? 1.09 : 1.17)) / Math.sin(stepAngle);
       const arcDrop = isCompact ? 16 : 24;
       const maxVisibleAngle = isCompact ? 1.38 : 1.44;
       const centerSelectZone = stepAngle * 0.36; // locks selection cleanly once card reaches center
@@ -286,6 +286,7 @@ export default function ExploreMore() {
           el.style.opacity = '0';
           el.style.visibility = 'hidden';
           el.style.pointerEvents = 'none';
+          el.style.setProperty('--focus', '0');
           el.dataset.front = 'false';
           continue;
         }
@@ -293,20 +294,24 @@ export default function ExploreMore() {
         const sinA = Math.sin(a);
         const cosA = Math.cos(a);
         const norm = absA / maxVisibleAngle;
+        // Continuous C1-smooth focus curve (0 -> 1 -> 0) as each card glides through dead-center (zero sudden snap!)
+        const rawFocus = Math.max(0, 1 - absA / (stepAngle * 0.65));
+        const focus = rawFocus * rawFocus * (3 - 2 * rawFocus);
         const isSelected = nextSelected === i;
 
         const x = sinA * R;
-        const z = (cosA - 1) * R * (isCompact ? 0.78 : 0.88) + (isSelected ? 18 : 0);
+        const z = (cosA - 1) * R * (isCompact ? 0.78 : 0.88) + focus * 20;
         const y = (1 - cosA) * arcDrop + (1 - cosA) * tiltX * 4;
         const rotY = ((a * 180) / Math.PI) * 0.82;
-        const scale = (1 - norm * (isCompact ? 0.2 : 0.24)) * (isSelected ? 1.035 : 1);
+        const scale = (1 - norm * (isCompact ? 0.2 : 0.24)) * (1 + focus * 0.042);
         const fade = Math.max(0, 1 - Math.pow(norm, 2.35));
 
         el.style.visibility = 'visible';
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         el.style.opacity = fade.toFixed(3);
-        el.style.zIndex = String(isSelected ? 120 : Math.round((1 - norm) * 100));
+        el.style.zIndex = String(Math.round((1 - norm) * 100 + focus * 20));
         el.style.pointerEvents = norm < 0.72 ? 'auto' : 'none';
+        el.style.setProperty('--focus', focus.toFixed(3));
         el.dataset.front = isSelected ? 'true' : 'false';
       }
     };

@@ -625,7 +625,7 @@ export type ExploreProject = {
 
 /** Complete Multidisciplinary Creative Showcase ("Explore More") from arjunaadhith.com */
 export const exploreMore = {
-  eyebrow: 'Multidisciplinary Archive · 12 Works',
+  eyebrow: 'Multidisciplinary Archive · 13 Works',
   title: 'Explore More',
   lead: '3D models, graphic posters, brand identities, browser games, and interactive experiments from across my archive.',
   cta: 'Explore More',
@@ -706,14 +706,22 @@ export const exploreMore = {
     },
     {
       id: 10,
-      title: 'Previous Portfolio Website',
+      title: 'Portfolio 2k26',
       label: 'Portfolio Website',
       category: 'Others',
-      src: '/media/multi/old-portfolio.webp',
-      href: 'https://arjun-aadhith-portfolio-arjun-aadhith.vercel.app/',
+      src: '/media/multi/portfolio-2k26.gif',
+      href: 'https://arjunaadhith-portfolio-2k26.netlify.app/',
     },
     {
       id: 11,
+      title: 'Portfolio 2k25',
+      label: 'Portfolio Website',
+      category: 'Others',
+      src: '/media/multi/portfolio-2k25.gif',
+      href: 'https://arjunaadhith-portfolio-2k25.netlify.app/',
+    },
+    {
+      id: 12,
       title: 'Duplicate Finder Pro',
       label: 'Frontend Development',
       category: 'Others',
@@ -721,7 +729,7 @@ export const exploreMore = {
       href: 'https://duplicate-finder-pro.vercel.app/',
     },
     {
-      id: 12,
+      id: 13,
       title: 'Duplicate Finder Pro App',
       label: 'App Development',
       category: 'Others',
