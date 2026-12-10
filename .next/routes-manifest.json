@@ -73,6 +73,12 @@
       "regex": "^/api/contact(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/contact(?:/)?$"
+    },
+    {
+      "page": "/api/resume",
+      "regex": "^/api/resume(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/resume(?:/)?$"
     }
   ],
   "dataRoutes": [],

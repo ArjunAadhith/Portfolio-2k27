@@ -587,7 +587,7 @@ export default function AboutPageView() {
           </div>
 
           <div className={s.outroFoot}>
-            <span>© 2026 ARJUN AADHITH</span>
+            <span>© 2027 ARJUN AADHITH</span>
           </div>
         </div>
       </footer>

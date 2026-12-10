@@ -215,7 +215,7 @@ export const aboutPage = {
     ],
   },
   footer: {
-    eyebrow: 'Open to new projects · 2026',
+    eyebrow: 'Open to new projects · 2027',
     headline: "Let's build something great.",
   },
 };

@@ -226,7 +226,7 @@ export default function ContactNight() {
           }}
         >
           <span>ARJUN AADHITH — CREATIVE DESIGNER</span>
-          <span>CHENNAI, INDIA · © 2026</span>
+          <span>CHENNAI, INDIA · © 2027</span>
         </div>
         <div className={ct.navigationExitMarker} data-navigation-exit-marker="true" aria-hidden="true" />
       </footer>

@@ -42,6 +42,14 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
 
   useEffect(() => onActive(active), [active, onActive]);
 
+  // Quietly preload & decode resume preview image once hero is active so opening Resume has zero decode hitch
+  useEffect(() => {
+    if (!active) return;
+    const img = new window.Image();
+    img.src = '/media/about/resume-preview.webp';
+    img.decode?.().catch(() => {});
+  }, [active]);
+
   // nav pill hides while walking through the hero
   useEffect(() => {
     document.documentElement.dataset.heroScrolling = String(heroScrolling);
@@ -316,7 +324,7 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
                   <circle cx="12" cy="12" r="9" />
                   <path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9Z" />
                 </svg>
-                <span>Arjun Aadhith · © 2026</span>
+                <span>Arjun Aadhith · © 2027</span>
               </p>
             </div>
           </div>

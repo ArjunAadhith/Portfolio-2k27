@@ -15,19 +15,28 @@ export default function ResumeModal({ open, onClose }: { open: boolean; onClose:
   const handleClose = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
-    gsap.to(backdropRef.current, { autoAlpha: 0, duration: 0.3, ease: 'power2.inOut' });
-    gsap.to([closeBtnRef.current, footerRef.current], { autoAlpha: 0, y: 10, duration: 0.22, ease: 'power2.in' });
-    gsap.to(sheetRef.current, {
-      autoAlpha: 0,
-      scale: 0.94,
-      y: 16,
-      duration: 0.3,
-      ease: 'power3.inOut',
+    gsap.killTweensOf([backdropRef.current, sheetRef.current, closeBtnRef.current, footerRef.current]);
+    const tl = gsap.timeline({
       onComplete: () => {
         closingRef.current = false;
         onClose();
       },
     });
+    tl.to([closeBtnRef.current, footerRef.current], { autoAlpha: 0, y: 12, duration: 0.26, ease: 'power3.in', force3D: true }, 0);
+    tl.to(
+      sheetRef.current,
+      {
+        autoAlpha: 0,
+        scale: 0.93,
+        y: 28,
+        rotationX: -6,
+        duration: 0.38,
+        ease: 'power3.inOut',
+        force3D: true,
+      },
+      0.03
+    );
+    tl.to(backdropRef.current, { autoAlpha: 0, duration: 0.4, ease: 'power2.inOut' }, 0.04);
   }, [onClose]);
 
   useEffect(() => {
@@ -36,21 +45,46 @@ export default function ResumeModal({ open, onClose }: { open: boolean; onClose:
     lockScroll();
     document.documentElement.style.overflow = 'hidden';
 
-    gsap.fromTo(backdropRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.36, ease: 'power2.out' });
-    gsap.fromTo(
+    const tl = gsap.timeline();
+    tl.fromTo(
+      backdropRef.current,
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.52, ease: 'power3.out' },
+      0
+    );
+    tl.fromTo(
       sheetRef.current,
-      { autoAlpha: 0, scale: 0.94, y: 20 },
-      { autoAlpha: 1, scale: 1, y: 0, duration: 0.46, ease: 'power3.out' }
+      {
+        autoAlpha: 0,
+        scale: 0.9,
+        y: 44,
+        rotationX: 11,
+        transformPerspective: 1400,
+        transformOrigin: '50% 60%',
+      },
+      {
+        autoAlpha: 1,
+        scale: 1,
+        y: 0,
+        rotationX: 0,
+        duration: 0.74,
+        ease: 'expo.out',
+        force3D: true,
+        clearProps: 'transform',
+      },
+      0.06
     );
-    gsap.fromTo(
+    tl.fromTo(
       closeBtnRef.current,
-      { autoAlpha: 0, scale: 0.78, rotate: -45 },
-      { autoAlpha: 1, scale: 1, rotate: 0, duration: 0.42, delay: 0.08, ease: 'power3.out', clearProps: 'transform' }
+      { autoAlpha: 0, scale: 0.74, rotate: -60 },
+      { autoAlpha: 1, scale: 1, rotate: 0, duration: 0.56, ease: 'expo.out', force3D: true, clearProps: 'transform' },
+      0.16
     );
-    gsap.fromTo(
+    tl.fromTo(
       footerRef.current,
-      { autoAlpha: 0, y: 14 },
-      { autoAlpha: 1, y: 0, duration: 0.42, delay: 0.1, ease: 'power3.out' }
+      { autoAlpha: 0, y: 20, scale: 0.96 },
+      { autoAlpha: 1, y: 0, scale: 1, duration: 0.58, ease: 'expo.out', force3D: true, clearProps: 'transform' },
+      0.18
     );
 
     const onKey = (e: KeyboardEvent) => {
@@ -61,6 +95,7 @@ export default function ResumeModal({ open, onClose }: { open: boolean; onClose:
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      tl.kill();
       window.removeEventListener('keydown', onKey);
       document.documentElement.style.overflow = '';
       unlockScroll();
@@ -109,8 +144,8 @@ export default function ResumeModal({ open, onClose }: { open: boolean; onClose:
         {/* Bottom Download PDF Bar */}
         <div ref={footerRef} className={s.footer}>
           <a
-            href="/media/about/resume.pdf"
-            download="Arjun-Aadhith-Resume.pdf"
+            href="/api/resume"
+            download="Arjun Aadhith's Resume 2k27.pdf"
             className={s.downloadBtn}
           >
             <svg viewBox="0 0 20 20" fill="none" className={s.downloadIcon} aria-hidden="true">

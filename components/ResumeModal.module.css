@@ -119,6 +119,7 @@
   gap: clamp(0.85rem, 2vh, 1.35rem);
   width: min(92vw, 48rem);
   max-height: calc(100dvh - clamp(32px, 6.4vh, 68px));
+  perspective: 1400px;
   pointer-events: none;
 }
 
@@ -134,6 +135,7 @@
     0 2rem 5.5rem rgba(0, 0, 0, 0.68),
     0 0 0 1px rgba(255, 255, 255, 0.14);
   background: #ffffff;
+  will-change: transform, opacity;
   scrollbar-width: thin;
   scrollbar-color: rgba(16, 16, 15, 0.25) transparent;
 }
