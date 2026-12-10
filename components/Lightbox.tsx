@@ -29,11 +29,15 @@ export const useLightbox = () => useContext(Ctx);
 export function LightboxProvider({ children }: { children: React.ReactNode }) {
   const [args, setArgs] = useState<OpenArgs | null>(null);
   const [index, setIndex] = useState(0);
+  const [navDir, setNavDir] = useState<-1 | 0 | 1>(0);
   const [viewCursorVisible, setViewCursorVisible] = useState(false);
   const { transitionTo } = usePageTransition();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const prevBtnRef = useRef<HTMLButtonElement>(null);
+  const nextBtnRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const viewCursorRef = useRef<HTMLDivElement>(null);
   const originRect = useRef<DOMRect | null>(null);
   const closing = useRef(false);
@@ -41,8 +45,19 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
   const open = useCallback((a: OpenArgs) => {
     originRect.current = a.origin ? a.origin.getBoundingClientRect() : null;
     setIndex(a.index ?? 0);
+    setNavDir(0);
     setViewCursorVisible(false);
     setArgs(a);
+  }, []);
+
+  const stepSlide = useCallback((dir: -1 | 1) => {
+    setArgs((current) => {
+      if (!current || current.items.length <= 1) return current;
+      const len = current.items.length;
+      setNavDir(dir);
+      setIndex((i) => (i + dir + len) % len);
+      return current;
+    });
   }, []);
 
   useEffect(() => {
@@ -54,6 +69,27 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.style.overflow = 'hidden';
 
     gsap.fromTo(backdropRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.38, ease: 'power2.out' });
+    if (closeBtnRef.current) {
+      gsap.fromTo(
+        closeBtnRef.current,
+        { autoAlpha: 0, scale: 0.78, rotate: -45 },
+        { autoAlpha: 1, scale: 1, rotate: 0, duration: 0.46, delay: 0.1, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+    if (prevBtnRef.current) {
+      gsap.fromTo(
+        prevBtnRef.current,
+        { autoAlpha: 0, x: -26 },
+        { autoAlpha: 1, x: 0, duration: 0.48, delay: 0.12, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+    if (nextBtnRef.current) {
+      gsap.fromTo(
+        nextBtnRef.current,
+        { autoAlpha: 0, x: 26 },
+        { autoAlpha: 1, x: 0, duration: 0.48, delay: 0.12, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
 
     const o = originRect.current;
     const r = frame.getBoundingClientRect();
@@ -198,6 +234,15 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
       setArgs(null);
     };
     gsap.to(backdropRef.current, { autoAlpha: 0, duration: 0.36, ease: 'power2.inOut' });
+    if (closeBtnRef.current) {
+      gsap.to(closeBtnRef.current, { autoAlpha: 0, scale: 0.8, duration: 0.24, ease: 'power2.in' });
+    }
+    if (prevBtnRef.current) {
+      gsap.to(prevBtnRef.current, { autoAlpha: 0, x: -20, duration: 0.24, ease: 'power2.in' });
+    }
+    if (nextBtnRef.current) {
+      gsap.to(nextBtnRef.current, { autoAlpha: 0, x: 20, duration: 0.24, ease: 'power2.in' });
+    }
     if (o && r.width > 40 && r.height > 40) {
       const uniformScale = Math.min(0.92, Math.max(0.24, Math.min(o.width / r.width, o.height / r.height)));
       gsap.to(frame, {
@@ -222,22 +267,21 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
         e.preventDefault();
         close();
       }
-      if (len > 1 && e.key === 'ArrowRight') setIndex((i) => (i + 1) % len);
-      if (len > 1 && e.key === 'ArrowLeft') setIndex((i) => (i - 1 + len) % len);
+      if (len > 1 && e.key === 'ArrowRight') stepSlide(1);
+      if (len > 1 && e.key === 'ArrowLeft') stepSlide(-1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [args, close]);
+  }, [args, close, stepSlide]);
 
   // Seamless auto-advance (e.g. every 3000ms) resetting cleanly whenever index changes
   useEffect(() => {
     if (!args?.autoPlayMs || args.items.length <= 1) return;
-    const len = args.items.length;
     const id = window.setTimeout(() => {
-      setIndex((i) => (i + 1) % len);
+      stepSlide(1);
     }, args.autoPlayMs);
     return () => window.clearTimeout(id);
-  }, [args, index]);
+  }, [args, index, stepSlide]);
 
   // Preload adjacent slides so continuous arrow stepping & auto-advance have zero flicker
   useEffect(() => {
@@ -286,7 +330,54 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
             aria-label={args.caption || item?.alt || 'Media viewer'}
           >
             <div ref={backdropRef} className={s.backdrop} onClick={close} />
-            <div className={s.stage}>
+
+            {/* External Close Button — positioned cleanly outside the image */}
+            <button ref={closeBtnRef} type="button" className={s.close} onClick={close} aria-label="Close">
+              <span className={s.closeLines} aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            </button>
+
+            {/* External Left / Right Navigation Arrows — positioned outside the image for unobstructed viewing */}
+            {args.items.length > 1 && (
+              <>
+                <button
+                  ref={prevBtnRef}
+                  type="button"
+                  className={`${s.nav} ${s.prev}`}
+                  onClick={() => stepSlide(-1)}
+                  aria-label="Previous image"
+                >
+                  <span className={s.navGlyph} aria-hidden="true">
+                    <svg className={`${s.navSvg} ${s.navSvgPrimary}`} viewBox="0 0 28 28" fill="none">
+                      <path d="M22 14H6M12.5 7.5L6 14L12.5 20.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <svg className={`${s.navSvg} ${s.navSvgSecondary}`} viewBox="0 0 28 28" fill="none">
+                      <path d="M22 14H6M12.5 7.5L6 14L12.5 20.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                </button>
+                <button
+                  ref={nextBtnRef}
+                  type="button"
+                  className={`${s.nav} ${s.next}`}
+                  onClick={() => stepSlide(1)}
+                  aria-label="Next image"
+                >
+                  <span className={s.navGlyph} aria-hidden="true">
+                    <svg className={`${s.navSvg} ${s.navSvgPrimary}`} viewBox="0 0 28 28" fill="none">
+                      <path d="M6 14H22M15.5 7.5L22 14L15.5 20.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <svg className={`${s.navSvg} ${s.navSvgSecondary}`} viewBox="0 0 28 28" fill="none">
+                      <path d="M6 14H22M15.5 7.5L22 14L15.5 20.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                </button>
+              </>
+            )}
+
+            <div className={s.stage} data-has-nav={args.items.length > 1 ? 'true' : undefined}>
               <div
                 ref={frameRef}
                 className={s.frame}
@@ -317,10 +408,10 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                       className={s.mediaLink}
                       aria-label={`Open ${item.alt}`}
                     >
-                      <img src={item.src} alt={item.alt} className={s.media} draggable={false} />
+                      <img src={item.src} alt={item.alt} className={s.media} data-dir={navDir} draggable={false} />
                     </a>
                   ) : (
-                    <img key={item.src} src={item.src} alt={item.alt} className={s.media} />
+                    <img key={item.src} src={item.src} alt={item.alt} className={s.media} data-dir={navDir} />
                   ))}
 
                 {redirectEnabled && (
@@ -340,33 +431,6 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                       </svg>
                     </span>
                   </div>
-                )}
-
-                {/* Close button strictly INSIDE the top-right corner of the image */}
-                <button type="button" className={s.close} onClick={close} aria-label="Close">
-                  <span />
-                  <span />
-                </button>
-
-                {args.items.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      className={`${s.nav} ${s.prev}`}
-                      onClick={() => setIndex((i) => (i - 1 + args.items.length) % args.items.length)}
-                      aria-label="Previous"
-                    >
-                      ←
-                    </button>
-                    <button
-                      type="button"
-                      className={`${s.nav} ${s.next}`}
-                      onClick={() => setIndex((i) => (i + 1) % args.items.length)}
-                      aria-label="Next"
-                    >
-                      →
-                    </button>
-                  </>
                 )}
               </div>
 

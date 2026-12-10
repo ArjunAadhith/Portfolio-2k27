@@ -1,4 +1,5 @@
 .shell{background:var(--color-ink);min-height:600svh;position:relative;overflow:clip}
+@media (max-width:48rem){.shell{min-height:360svh}}
 .shell[data-hero-static=true]{min-height:200svh}
 .arrival{z-index:1;min-height:var(--screen);height:var(--screen);opacity:.01;clip-path:circle(0);transition:transform 1.56s var(--ease-out);will-change:transform;background:#02030f;position:sticky;top:0;overflow:hidden;transform:scale(1.06)}
 .arrivalScale{transform-origin:50%;will-change:transform,opacity;position:absolute;inset:0}

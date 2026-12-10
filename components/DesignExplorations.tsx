@@ -79,7 +79,10 @@ export default function DesignExplorations() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const root = rootRef.current!;
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    // Desktop (>= 1024px): keep exact sticky horizontal scrubbed reveal
+    mm.add('(min-width: 64rem)', () => {
       const reveals = root.querySelectorAll('[data-strip-reveal]');
       const words = root.querySelectorAll('[data-strip-word]');
       const head = root.querySelector('[data-lt-head]');
@@ -99,8 +102,35 @@ export default function DesignExplorations() {
         0.08
       );
       tl.fromTo(words, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.12, ease: 'power2.out' }, 0.35);
-    }, root);
-    return () => ctx.revert();
+    });
+
+    // Mobile & Tablet (< 1024px): reveal heading and EVERY individual card (1, 2, AND 3) cleanly as scrolled into view
+    mm.add('(max-width: 63.99rem)', () => {
+      const head = root.querySelector('[data-lt-head]');
+      if (head) {
+        gsap.fromTo(
+          head,
+          { autoAlpha: 0, y: 20 },
+          { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', scrollTrigger: { trigger: head, start: 'top 88%', once: true } }
+        );
+      }
+      const items = Array.from(root.querySelectorAll<HTMLElement>('[data-strip-item]'));
+      items.forEach((item) => {
+        const reveal = item.querySelector('[data-strip-reveal]');
+        const word = item.querySelector('[data-strip-word]');
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: item, start: 'top 88%', once: true },
+        });
+        if (reveal) {
+          tl.fromTo(reveal, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.72, ease: 'power3.out' }, 0);
+        }
+        if (word) {
+          tl.fromTo(word, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power2.out' }, 0.25);
+        }
+      });
+    });
+
+    return () => mm.revert();
   }, []);
 
   return (

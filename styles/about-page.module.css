@@ -816,14 +816,50 @@
 }
 
 @media (max-width: 46rem) {
+  .hero {
+    padding: clamp(3.75rem, 8svh, 5rem) var(--page-gutter) calc(var(--nav-rail-clearance) + 1.5rem);
+  }
+  .heroTitle {
+    font-size: clamp(2.65rem, 13vw, 4.2rem);
+  }
+  .heroLead {
+    font-size: clamp(1.12rem, 4.8vw, 1.45rem);
+  }
+  .band {
+    padding: clamp(3.5rem, 8svh, 5rem) var(--page-gutter);
+  }
+  .sectionHeading {
+    font-size: clamp(1.95rem, 8.8vw, 2.9rem);
+  }
+  .skillsHeading {
+    font-size: clamp(1.8rem, 8.2vw, 2.7rem);
+  }
+  .sketchFrame {
+    width: min(82vw, 18.5rem);
+  }
+  .expTrigger {
+    padding: 1.15rem 2.25rem;
+  }
+  .beyondStage {
+    min-height: 76svh;
+  }
+  .beyondTitle {
+    font-size: clamp(2.75rem, 14vw, 4.6rem);
+  }
+  .beyondStroke {
+    -webkit-text-stroke-width: 1.5px;
+  }
+  .outro {
+    padding: clamp(3.5rem, 8svh, 5rem) var(--page-gutter) calc(var(--nav-rail-clearance) + 2.5rem);
+  }
+  .outroHeadline {
+    font-size: clamp(2.1rem, 9.6vw, 3.2rem);
+  }
   .floatingNav {
     bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
     width: min(100% - 2rem, 22rem);
   }
   .expPlus {
     right: 0.5rem;
-  }
-  .beyondStroke {
-    -webkit-text-stroke-width: 1.5px;
   }
 }

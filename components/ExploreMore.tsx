@@ -188,56 +188,126 @@ function ExploreArchiveOverlay({ onClose }: { onClose: () => void }) {
 export default function ExploreMore() {
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(0);
+  const [typedText, setTypedText] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
 
   const openArchive = useCallback(() => setModalOpen(true), []);
 
-  /* Silky Premotio-style continuously revolving 3D orbital ring of all 12 project cards:
-     - Smooth auto-orbit with gentle hover deceleration
-     - Interactive horizontal pointer drag with velocity inertia
-     - Crisp depth-sorted front cards + atmospheric back-arc softness */
+  /* Typewriter reveal synchronized strictly with center auto-selection:
+     - Only types once a card locks into center and becomes selected (selectedIdx !== null)
+     - Clears cleanly when transitioning between cards */
+  useEffect(() => {
+    if (selectedIdx === null) {
+      setTypedText('');
+      return;
+    }
+    const fullTitle = exploreMore.projects[selectedIdx]?.title ?? '';
+    if (prefersReducedMotion()) {
+      setTypedText(fullTitle);
+      return;
+    }
+    setTypedText('');
+    let pos = 0;
+    const perCharMs = Math.max(22, Math.min(36, Math.round(520 / Math.max(1, fullTitle.length))));
+    const id = window.setInterval(() => {
+      pos += 1;
+      setTypedText(fullTitle.slice(0, pos));
+      if (pos >= fullTitle.length) {
+        window.clearInterval(id);
+      }
+    }, perCharMs);
+    return () => window.clearInterval(id);
+  }, [selectedIdx]);
+
+  /* True 3D cylindrical curved gallery orbit (Premotio-inspired):
+     - Arc radius auto-locks to measured card width so neighboring cards ALWAYS have clean breathing space
+     - Rear half cleanly fades out before wrapping behind front cards
+     - Center card auto-selects (blue ring + lift) when entering the center zone, triggering the typed title below */
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     const count = exploreMore.projects.length;
+    const stepAngle = (Math.PI * 2) / count;
+    const twoPi = Math.PI * 2;
     const reduced = prefersReducedMotion();
+
     let angle = 0;
     let velocity = 0;
     let dragging = false;
     let draggedDistance = 0;
     let lastPointerX = 0;
     let hovered = false;
-    let tiltX = -5.5;
-    let targetTiltX = -5.5;
+    let tiltX = 0;
+    let targetTiltX = 0;
+    let lastSelectedIdx: number | null = 0;
     let raf = 0;
     let lastTime = performance.now();
 
     const layout = () => {
-      const w = stage.clientWidth || 1200;
-      const radiusX = Math.min(Math.max(w * 0.44, 340), 620);
-      const radiusZ = Math.min(Math.max(w * 0.34, 240), 460);
+      const w = stage.clientWidth || window.innerWidth || 1200;
+      const isCompact = w < 640;
+      const cardW = cardRefs.current[0]?.offsetWidth || (isCompact ? Math.min(250, Math.max(205, w * 0.6)) : 280);
+      const R = cardW * (isCompact ? 2.18 : 2.34);
+      const arcDrop = isCompact ? 16 : 24;
+      const maxVisibleAngle = isCompact ? 1.38 : 1.44;
+      const centerSelectZone = stepAngle * 0.36; // locks selection cleanly once card reaches center
+
+      let bestIdx = 0;
+      let bestAbs = Infinity;
+      const angles = new Float64Array(count);
+
+      for (let i = 0; i < count; i++) {
+        let a = (angle + i * stepAngle) % twoPi;
+        if (a > Math.PI) a -= twoPi;
+        if (a < -Math.PI) a += twoPi;
+        angles[i] = a;
+        const absA = Math.abs(a);
+        if (absA < bestAbs) {
+          bestAbs = absA;
+          bestIdx = i;
+        }
+      }
+
+      const nextSelected: number | null = bestAbs <= centerSelectZone ? bestIdx : null;
+      if (nextSelected !== lastSelectedIdx) {
+        lastSelectedIdx = nextSelected;
+        setSelectedIdx(nextSelected);
+      }
 
       for (let i = 0; i < count; i++) {
         const el = cardRefs.current[i];
         if (!el) continue;
-        const theta = angle + (i / count) * Math.PI * 2;
-        const sinT = Math.sin(theta);
-        const cosT = Math.cos(theta);
+        const a = angles[i];
+        const absA = Math.abs(a);
 
-        // cosT = 1 at front center, -1 at rear of ring
-        const x = sinT * radiusX;
-        const z = (cosT - 1) * radiusZ;
-        const y = cosT * 24 + (1 - cosT) * tiltX * 1.6;
-        const rotY = sinT * 34;
-        const depth = (cosT + 1) * 0.5; // 0 (back) -> 1 (front)
-        const scale = 0.68 + depth * 0.36;
-        const opacity = 0.14 + Math.pow(depth, 1.55) * 0.86;
+        if (absA > maxVisibleAngle) {
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+          el.style.pointerEvents = 'none';
+          el.dataset.front = 'false';
+          continue;
+        }
 
+        const sinA = Math.sin(a);
+        const cosA = Math.cos(a);
+        const norm = absA / maxVisibleAngle;
+        const isSelected = nextSelected === i;
+
+        const x = sinA * R;
+        const z = (cosA - 1) * R * (isCompact ? 0.78 : 0.88) + (isSelected ? 18 : 0);
+        const y = (1 - cosA) * arcDrop + (1 - cosA) * tiltX * 4;
+        const rotY = ((a * 180) / Math.PI) * 0.82;
+        const scale = (1 - norm * (isCompact ? 0.2 : 0.24)) * (isSelected ? 1.035 : 1);
+        const fade = Math.max(0, 1 - Math.pow(norm, 2.35));
+
+        el.style.visibility = 'visible';
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-        el.style.opacity = opacity.toFixed(3);
-        el.style.zIndex = String(Math.round(depth * 100));
-        el.style.pointerEvents = depth > 0.32 ? 'auto' : 'none';
+        el.style.opacity = fade.toFixed(3);
+        el.style.zIndex = String(isSelected ? 120 : Math.round((1 - norm) * 100));
+        el.style.pointerEvents = norm < 0.72 ? 'auto' : 'none';
+        el.dataset.front = isSelected ? 'true' : 'false';
       }
     };
 
@@ -257,9 +327,9 @@ export default function ExploreMore() {
         lastTime = now;
 
         if (!dragging) {
-          const baseSpeed = reduced ? 0 : hovered ? 0.04 : 0.17;
-          angle += (baseSpeed + velocity) * dt;
-          velocity *= Math.pow(0.08, dt);
+          const baseSpeed = reduced ? 0 : hovered ? 0.03 : 0.135;
+          angle += (-baseSpeed + velocity) * dt;
+          velocity *= Math.pow(0.06, dt);
           if (Math.abs(velocity) < 0.001) velocity = 0;
         }
 
@@ -270,44 +340,56 @@ export default function ExploreMore() {
     };
 
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0) return;
       dragging = true;
       draggedDistance = 0;
       lastPointerX = e.clientX;
       velocity = 0;
     };
 
+    const onWheel = (e: WheelEvent) => {
+      const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (!horiz && !e.shiftKey) return;
+      e.preventDefault();
+      const raw = horiz ? e.deltaX : e.deltaY;
+      const deltaAngle = -raw * 0.0022;
+      angle += deltaAngle;
+      velocity = deltaAngle * 14;
+    };
+
     const onMove = (e: PointerEvent) => {
       if (!visible) return;
-      const r = stage.getBoundingClientRect();
-      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      targetTiltX = -5.5 + ny * 3.5;
+      if (e.pointerType === 'mouse') {
+        const r = stage.getBoundingClientRect();
+        const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        targetTiltX = ny * 2.2;
+      }
 
       if (!dragging) return;
       const dx = e.clientX - lastPointerX;
       lastPointerX = e.clientX;
       draggedDistance += Math.abs(dx);
-      const deltaAngle = dx * 0.0038;
+      const dragFactor = (stage.clientWidth || 1200) < 640 ? 0.0036 : 0.0024;
+      const deltaAngle = dx * dragFactor;
       angle += deltaAngle;
-      velocity = deltaAngle * 24;
+      velocity = deltaAngle * 20;
     };
 
     const onUp = () => {
       dragging = false;
     };
 
-    const onEnter = () => {
-      hovered = true;
+    const onEnter = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') hovered = true;
     };
 
     const onLeave = () => {
       hovered = false;
       dragging = false;
-      targetTiltX = -5.5;
+      targetTiltX = 0;
     };
 
     const onClickCapture = (e: MouseEvent) => {
-      // Prevent accidental link navigation right after dragging the ring
       if (draggedDistance > 8) {
         e.preventDefault();
         e.stopPropagation();
@@ -319,8 +401,10 @@ export default function ExploreMore() {
     raf = requestAnimationFrame(tick);
 
     stage.addEventListener('pointerdown', onDown);
+    stage.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('pointercancel', onUp, { passive: true });
     stage.addEventListener('pointerenter', onEnter);
     stage.addEventListener('pointerleave', onLeave);
     stage.addEventListener('click', onClickCapture, true);
@@ -330,14 +414,18 @@ export default function ExploreMore() {
       cancelAnimationFrame(raf);
       io.disconnect();
       stage.removeEventListener('pointerdown', onDown);
+      stage.removeEventListener('wheel', onWheel);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
       stage.removeEventListener('pointerenter', onEnter);
       stage.removeEventListener('pointerleave', onLeave);
       stage.removeEventListener('click', onClickCapture, true);
       window.removeEventListener('resize', layout);
     };
   }, []);
+
+  const selectedProject = selectedIdx !== null ? exploreMore.projects[selectedIdx] : null;
 
   return (
     <section
@@ -366,13 +454,29 @@ export default function ExploreMore() {
               aria-label={`Open ${project.title}`}
             >
               <img src={project.src} alt={project.title} className={s.ringImg} loading="lazy" draggable={false} />
-              <span className={s.ringLabel}>
-                <span className={s.ringLabelText}>{project.title}</span>
-                <span aria-hidden="true">↗</span>
-              </span>
             </a>
           ))}
         </div>
+      </div>
+
+      {/* Typewriter title revealed only while the centered card is auto-selected */}
+      <div className={s.activeSlot} data-selected={selectedProject ? 'true' : 'false'}>
+        {selectedProject ? (
+          <a
+            href={selectedProject.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={s.activeMeta}
+            aria-label={selectedProject.title}
+          >
+            <span className={s.activeTitle}>
+              {typedText}
+              <span className={s.typeCaret} aria-hidden="true" />
+            </span>
+          </a>
+        ) : (
+          <span className={s.activePlaceholder} aria-hidden="true" />
+        )}
       </div>
 
       <button type="button" className={s.cta} onClick={openArchive}>

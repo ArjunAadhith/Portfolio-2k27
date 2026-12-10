@@ -200,19 +200,20 @@ export default function ExperienceTrust() {
           const p = self.progress;
           dustProgressRef.current = p;
 
-          // Overlap handoff from #explore-more (-100vh margin-top)
-          const active = p >= 0.12;
+          // Overlap handoff from #explore-more (-100vh margin-top on desktop; flush overlap on mobile)
+          const isDesktop = window.innerWidth >= 1024;
+          const active = isDesktop ? p >= 0.12 : p >= 0;
           setEntryActive(active);
           if (stage) {
-            const stageAlpha = p < 0.12 ? 0 : clamp01((p - 0.12) / 0.05);
+            const stageAlpha = isDesktop ? (p < 0.12 ? 0 : clamp01((p - 0.12) / 0.05)) : clamp01(p / 0.035);
             stage.style.opacity = String(stageAlpha);
             stage.style.visibility = stageAlpha > 0.01 ? 'visible' : 'hidden';
           }
 
-          // Phase 1: Exact suho.studio left-to-right per-character wave (p = 0.13 .. 0.30)
+          // Phase 1: Exact suho.studio left-to-right per-character wave
           // Each char: opacity 0 -> 1, translateY((1 - opacity) * 46%)
-          const waveStart = 0.13;
-          const waveSpan = 0.17;
+          const waveStart = isDesktop ? 0.13 : 0.02;
+          const waveSpan = isDesktop ? 0.17 : 0.22;
           const charWindow = 0.032;
           chars.forEach((ch, idx) => {
             const cStart = waveStart + (idx / totalChars) * (waveSpan - charWindow);

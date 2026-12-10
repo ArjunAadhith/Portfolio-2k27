@@ -411,7 +411,12 @@ export default function OffTheClock() {
                   <div className={eu.chapterLayout} data-film-layout="true">
                     <div className={eu.chapterHead}>
                       <h3 className={eu.chapterTitle} data-title-style={film.titleStyle}>
-                        {film.titleStyle === 'ransom' ? (
+                        {film.titleImage ? (
+                          <>
+                            <span className={eu.srOnly}>{film.title}</span>
+                            <img src={film.titleImage} alt="" aria-hidden="true" className={eu.titleImage} />
+                          </>
+                        ) : film.titleStyle === 'ransom' ? (
                           <RansomTitle text={film.title} idPrefix={film.id} />
                         ) : (
                           film.title

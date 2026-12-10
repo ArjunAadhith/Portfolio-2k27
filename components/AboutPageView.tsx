@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Lenis from 'lenis';
 import s from '@/styles/about-page.module.css';
 import { aboutPage } from '@/lib/content';
-import { gsap, ScrollTrigger, getLenis, prefersReducedMotion } from '@/lib/motion';
+import { gsap, ScrollTrigger, getLenis, isCoarse, prefersReducedMotion } from '@/lib/motion';
 import About3DBackdrop from './About3DBackdrop';
 import { usePageTransition } from './PageTransition';
 
@@ -39,25 +39,35 @@ export default function AboutPageView() {
     });
   }, []);
 
-  /* 2. Smooth Lenis scroll + 3D GSAP ScrollTrigger transitions */
+  /* 2. Smooth Lenis scroll on desktop + native hardware momentum scroll on touch/mobile + 3D GSAP ScrollTrigger */
   useEffect(() => {
+    // Always unlock native scrolling on mount (fixes mobile scroll freeze caused by lenis-stopped)
+    document.documentElement.classList.remove('lenis-stopped');
     document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
     window.scrollTo(0, 0);
 
     const existing = getLenis();
-    existing?.stop();
-
     const reduced = prefersReducedMotion();
+    const coarse = isCoarse();
     let localLenis: Lenis | null = null;
     let rafFn: ((t: number) => void) | null = null;
 
-    if (!reduced) {
-      localLenis = new Lenis({ lerp: 0.08, smoothWheel: true, syncTouch: false });
+    if (!reduced && !coarse) {
+      // Only pause the home Lenis on desktop where localLenis handles wheel smoothing
+      existing?.stop();
+      document.documentElement.classList.remove('lenis-stopped');
+      localLenis = new Lenis({ lerp: 0.095, smoothWheel: true, syncTouch: false });
       localLenis.on('scroll', ScrollTrigger.update);
       rafFn = (t: number) => localLenis?.raf(t * 1000);
       gsap.ticker.add(rafFn);
       localLenis.scrollTo(0, { immediate: true });
+    } else {
+      // On touch/mobile devices, ensure zero Lenis classes block native momentum scroll
+      document.documentElement.classList.remove('lenis', 'lenis-smooth', 'lenis-stopped');
     }
+
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 220);
 
     const root = pageRef.current!;
     let onRevealListener: (() => void) | null = null;
@@ -262,11 +272,13 @@ export default function AboutPageView() {
     }, root);
 
     return () => {
+      window.clearTimeout(refreshTimer);
       if (onRevealListener) window.removeEventListener('page-transition:reveal', onRevealListener);
       ctx.revert();
       if (rafFn) gsap.ticker.remove(rafFn);
       localLenis?.destroy();
-      existing?.start();
+      document.documentElement.classList.remove('lenis-stopped');
+      if (!coarse) existing?.start();
     };
   }, []);
 

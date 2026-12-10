@@ -34,7 +34,7 @@ export const about = {
   } as Chip,
   segments: [
     {
-      text: 'a multi-disciplinary designer and developer crafting digital',
+      text: 'I got into design and code building thoughtful digital products',
       chip: {
         label: 'Designer & developer',
         src: '/media/about/about.webp',
@@ -43,7 +43,7 @@ export const about = {
       },
     },
     {
-      text: 'products and websites where aesthetics meet clarity',
+      text: 'and ended up falling in love with visual craft',
       chip: {
         label: 'Control Center UI',
         src: '/media/about/chip-control.webp',
@@ -52,7 +52,7 @@ export const about = {
       },
     },
     {
-      text: 'turning ideas into reality',
+      text: 'These days I turn bold ideas into clear systems',
       chip: {
         label: 'Music Player UI',
         src: '/media/about/chip-music.webp',
@@ -61,7 +61,7 @@ export const about = {
       },
     },
     {
-      text: 'across UI/UX, product, and visual craft.',
+      text: 'across UI/UX and web',
       chip: {
         label: 'Digital Illustration',
         src: '/media/ill/i6.webp',
@@ -553,6 +553,7 @@ export type Film = {
   id: string;
   title: string;
   titleStyle?: 'ransom';
+  titleImage?: string;
   kicker: string;
   cut: 'hard' | 'dissolve' | 'wipe';
   media: string;
@@ -591,6 +592,7 @@ export const offTheClock = {
     {
       id: 'aston-martin-3d',
       title: 'Aston Martin Valhalla',
+      titleImage: '/media/multi/aston-martin-title.webp',
       kicker: 'A high-detail 3D hypercar model of the Aston Martin Valhalla — crafted with aerodynamic curves, carbon-fiber textures, and studio realism.',
       cut: 'wipe',
       media: '/media/multi/aston-martin-3d.gif',

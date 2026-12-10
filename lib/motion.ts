@@ -31,7 +31,7 @@ export function isCoarse() {
   return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 }
 
-/** Lenis driven by the GSAP ticker — tuned for silky, responsive, zero-sluggishness scroll feel. */
+/** Lenis driven by the GSAP ticker on desktop fine-pointer devices; native hardware momentum scroll on touch/mobile. */
 export function initScrollStage() {
   if (typeof window === 'undefined' || lenis) return lenis;
   history.scrollRestoration = 'manual';
@@ -40,6 +40,14 @@ export function initScrollStage() {
     ignoreMobileResize: true,
     ...(isCoarse() ? { autoRefreshEvents: 'DOMContentLoaded,load' } : {}),
   });
+
+  // On touch/mobile devices, native OS momentum scrolling is smoother & never locks touch gestures
+  if (isCoarse() || prefersReducedMotion()) {
+    document.documentElement.classList.remove('lenis', 'lenis-smooth', 'lenis-stopped');
+    document.documentElement.style.overflow = '';
+    return null;
+  }
+
   lenis = new Lenis({ lerp: 0.095, wheelMultiplier: 1.0, smoothWheel: true, syncTouch: false });
   window.__aaLenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
@@ -60,11 +68,20 @@ export function getLenis() {
 export function lockScroll() {
   locks++;
   lenis?.stop();
+  if (typeof document !== 'undefined') {
+    document.documentElement.style.overflow = 'hidden';
+  }
 }
 
 export function unlockScroll() {
   locks = Math.max(0, locks - 1);
-  if (locks === 0 && window.__aaReady) lenis?.start();
+  if (locks === 0) {
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.overflow = '';
+      document.documentElement.classList.remove('lenis-stopped');
+    }
+    if (window.__aaReady) lenis?.start();
+  }
 }
 
 export function markReady() {

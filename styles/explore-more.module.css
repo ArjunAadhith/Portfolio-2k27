@@ -8,10 +8,14 @@
   isolation: isolate;
   z-index: 6;
   min-height: clamp(44rem, 100svh, 62rem);
+  margin-top: -2px;
+  margin-bottom: -2px;
   padding-block: clamp(4.5rem, 9vh, 7rem) calc(var(--nav-rail-clearance) + clamp(2.5rem, 5vh, 4rem));
   padding-inline: var(--page-gutter);
   background: var(--color-gallery-paper);
   color: var(--color-ink);
+  border: 0;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -35,10 +39,10 @@
 
 .ringStage {
   position: relative;
-  width: 100%;
-  max-width: 92rem;
-  height: clamp(17rem, 40svh, 25rem);
-  perspective: 1500px;
+  width: calc(100% + var(--page-gutter) * 2);
+  margin-inline: calc(var(--page-gutter) * -1);
+  height: clamp(16rem, 36svh, 23rem);
+  perspective: 1400px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -58,7 +62,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: clamp(3rem, 9vw, 9rem);
+  width: clamp(2.5rem, 10vw, 10rem);
   z-index: 20;
   pointer-events: none;
 }
@@ -82,23 +86,31 @@
 }
 
 .ringCard {
+  --ring-card-w: clamp(14.5rem, 20vw, 19rem);
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(12.5rem, 19.5vw, 17.5rem);
+  width: var(--ring-card-w);
   aspect-ratio: 16 / 10;
-  margin-left: calc(clamp(12.5rem, 19.5vw, 17.5rem) / -2);
-  margin-top: calc(clamp(12.5rem, 19.5vw, 17.5rem) * 10 / 16 / -2);
-  border-radius: 10px;
+  margin-left: calc(var(--ring-card-w) / -2);
+  margin-top: calc(var(--ring-card-w) * 10 / 16 / -2);
+  border-radius: 12px;
   overflow: hidden;
   background: #0e1118;
   box-shadow:
-    0 1.4rem 3rem rgba(16, 16, 15, 0.14),
+    0 1rem 2.2rem rgba(16, 16, 15, 0.12),
     0 0 0 1px rgba(16, 16, 15, 0.08);
   text-decoration: none;
-  backface-visibility: visible;
+  backface-visibility: hidden;
   will-change: transform, opacity;
   transition: box-shadow 0.36s var(--ease-out);
+}
+
+.ringCard[data-front='true'] {
+  box-shadow:
+    0 2rem 4rem rgba(16, 16, 15, 0.24),
+    0 0 0 2px var(--color-blue),
+    0 0 2.4rem rgba(47, 83, 255, 0.22);
 }
 
 .ringCard[data-studio='true'] {
@@ -107,8 +119,9 @@
 
 .ringCard:hover {
   box-shadow:
-    0 2rem 4rem rgba(16, 16, 15, 0.24),
-    0 0 0 1.5px var(--color-blue);
+    0 2rem 4rem rgba(16, 16, 15, 0.26),
+    0 0 0 2px var(--color-blue),
+    0 0 2.4rem rgba(47, 83, 255, 0.24);
 }
 
 .ringImg {
@@ -125,6 +138,7 @@
   padding: 0.5rem;
 }
 
+.ringCard[data-front='true'] .ringImg,
 .ringCard:hover .ringImg {
   transform: scale(1.045);
 }
@@ -164,6 +178,77 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Fixed-height centered typewriter title slot — zero layout jump between selections */
+.activeSlot {
+  min-height: 1.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.activeSlot[data-selected='false'] {
+  opacity: 0;
+}
+
+.activePlaceholder {
+  display: block;
+  height: 1.35rem;
+}
+
+.activeMeta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  text-decoration: none;
+  color: var(--color-ink);
+  transition: color 0.2s var(--ease-out);
+}
+
+.activeMeta:hover .activeTitle {
+  color: var(--color-blue);
+}
+
+.activeTitle {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-major);
+  font-size: clamp(0.98rem, 1.22vw, 1.14rem);
+  font-weight: var(--font-weight-display);
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(86vw, 30rem);
+  transition: color 0.2s var(--ease-out);
+}
+
+.typeCaret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  border-radius: 1px;
+  background: var(--color-blue);
+  flex-shrink: 0;
+  animation: explore-caret-blink 0.85s steps(2, end) infinite;
+}
+
+@keyframes explore-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
 
 /* Single clean theme-matched CTA button */
@@ -232,14 +317,62 @@
   transform: translate(2px, -2px);
 }
 
-@media (max-width: 48rem) {
-  .ringStage {
-    height: clamp(14rem, 36svh, 19rem);
+@media (max-width: 47.99rem) {
+  .section {
+    min-height: clamp(32rem, 80svh, 44rem);
+    padding-block: clamp(3.25rem, 6.5svh, 4.75rem) calc(var(--nav-rail-clearance) + 2.25rem);
+    gap: clamp(1.35rem, 3svh, 2rem);
   }
+
+  .heading {
+    font-size: clamp(2.25rem, 10vw, 3.2rem);
+  }
+
+  .ringStage {
+    height: clamp(12.5rem, 29svh, 16.5rem);
+    perspective: 980px;
+  }
+
+  .ringStage::before,
+  .ringStage::after {
+    width: clamp(1.25rem, 6vw, 2.75rem);
+  }
+
   .ringCard {
-    width: clamp(10.5rem, 48vw, 13.5rem);
-    margin-left: calc(clamp(10.5rem, 48vw, 13.5rem) / -2);
-    margin-top: calc(clamp(10.5rem, 48vw, 13.5rem) * 10 / 16 / -2);
+    --ring-card-w: clamp(12.75rem, 60vw, 15.5rem);
+    border-radius: 11px;
+  }
+
+  .activeTitle {
+    font-size: 0.96rem;
+    max-width: 82vw;
+  }
+
+  .overlayInner {
+    padding-top: 4.5rem;
+    gap: 1.5rem;
+  }
+
+  .archiveHead {
+    gap: 1rem;
+  }
+
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterTab {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 

@@ -108,7 +108,7 @@ export default function AboutRunway() {
       const words = section.querySelectorAll('[data-reveal=word]');
       const chips = section.querySelectorAll('[data-reveal=chip]');
       const cta = section.querySelector('[data-reveal=cta]');
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, scrollTrigger: { trigger: section, start: 'top 84%', end: 'top 32%', scrub: 0.85 } });
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, scrollTrigger: { trigger: section, start: 'top 86%', end: 'top 24%', scrub: 0.65 } });
       tl.fromTo(words, { yPercent: 114 }, { yPercent: 0, duration: 0.56, stagger: 0.032 }, 0);
       tl.fromTo(chips, { autoAlpha: 0, scale: 0.82, y: 12 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.54, ease: 'power3.out', stagger: 0.07 }, 0.16);
       if (cta) tl.fromTo(cta, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.44, ease: 'power3.out' }, 0.48);
@@ -161,25 +161,26 @@ export default function AboutRunway() {
           onToggle: (self) => (runway.dataset.shiftBackdrop = String(self.isActive)),
         },
       });
-      // enter face (About) turns away
-      tl.fromTo(enter, { scale: 1, borderRadius: 0 }, { scale: 0.46, borderRadius: 26, duration: 0.5, ease: 'sine.inOut' }, 0);
-      tl.fromTo(enter, { boxShadow: noShadow }, { boxShadow: shadow, duration: 0.5 }, 0);
-      tl.fromTo(enter, { rotationZ: 0 }, { rotationZ: -7, duration: 0.34, ease: 'sine.inOut' }, 0.12);
-      tl.to(enter, { rotationZ: 0, duration: 0.3, ease: 'sine.inOut' }, 0.46);
-      tl.fromTo(enter, { rotationY: 0 }, { rotationY: 90, duration: 0.32, ease: 'power2.in' }, 0.28);
-      tl.set(enter, { autoAlpha: 0 }, 0.6);
+      // Brief full-scale reading settle beat (0..0.14) before About turns away into the 3D card
+      const hold = 0.14;
+      tl.fromTo(enter, { scale: 1, borderRadius: 0 }, { scale: 0.46, borderRadius: 26, duration: 0.46, ease: 'sine.inOut' }, hold);
+      tl.fromTo(enter, { boxShadow: noShadow }, { boxShadow: shadow, duration: 0.46 }, hold);
+      tl.fromTo(enter, { rotationZ: 0 }, { rotationZ: -7, duration: 0.32, ease: 'sine.inOut' }, hold + 0.11);
+      tl.to(enter, { rotationZ: 0, duration: 0.28, ease: 'sine.inOut' }, hold + 0.42);
+      tl.fromTo(enter, { rotationY: 0 }, { rotationY: 90, duration: 0.3, ease: 'power2.in' }, hold + 0.25);
+      tl.set(enter, { autoAlpha: 0 }, hold + 0.55);
       // void
-      tl.fromTo(voidEl, { autoAlpha: 0.25, scale: 1.22 }, { autoAlpha: 1, scale: 1, duration: 0.62, ease: 'power2.out' }, 0);
+      tl.fromTo(voidEl, { autoAlpha: 0.25, scale: 1.22 }, { autoAlpha: 1, scale: 1, duration: 0.56, ease: 'power2.out' }, hold);
       // from face (On the clock) turns in
-      tl.to(from, { rotationZ: 0, duration: 0.3, ease: 'sine.inOut' }, 0.46);
-      tl.set(from, { autoAlpha: 1 }, 0.6);
-      tl.to(from, { rotationY: 0, duration: 0.32, ease: 'power2.out' }, 0.6);
-      tl.to(from, { scale: 1, borderRadius: 0, boxShadow: noShadow, duration: 0.32, ease: 'sine.inOut' }, 0.68);
+      tl.to(from, { rotationZ: 0, duration: 0.28, ease: 'sine.inOut' }, hold + 0.42);
+      tl.set(from, { autoAlpha: 1 }, hold + 0.55);
+      tl.to(from, { rotationY: 0, duration: 0.3, ease: 'power2.out' }, hold + 0.55);
+      tl.to(from, { scale: 1, borderRadius: 0, boxShadow: noShadow, duration: 0.3, ease: 'sine.inOut' }, hold + 0.62);
       // immersive flag hides the nav during the turn
-      tl.call(() => (html.dataset.shiftImmersive = 'false'), [], 0.03);
-      tl.call(() => (html.dataset.shiftImmersive = 'true'), [], 0.04);
-      tl.call(() => (html.dataset.shiftImmersive = 'true'), [], 0.99);
-      tl.call(() => (html.dataset.shiftImmersive = 'false'), [], 1.0);
+      tl.call(() => (html.dataset.shiftImmersive = 'false'), [], hold + 0.02);
+      tl.call(() => (html.dataset.shiftImmersive = 'true'), [], hold + 0.03);
+      tl.call(() => (html.dataset.shiftImmersive = 'true'), [], hold + 0.91);
+      tl.call(() => (html.dataset.shiftImmersive = 'false'), [], hold + 0.92);
       // threshold wipe
       tl.call(() => setThreshold('idle'), [], R + 0.01);
       tl.set(thr, { autoAlpha: 1 }, R + 0.02);
@@ -327,19 +328,45 @@ export default function AboutRunway() {
                   </p>
                   <p className={ar.paragraph}>
                     <span className="sr-only">{about.segments.map((s) => s.text).join(' ')}</span>
-                    {about.segments.map((seg, i) => (
-                      <span key={i}>
-                        <Words text={seg.text} />{' '}
-                        <span className={`${ar.chipWrap} ${ar.chipWrapInline}`} data-reveal="chip">
-                          <ChipButton
-                            label={seg.chip.label}
-                            src={seg.chip.src}
-                            objectPosition={seg.chip.objectPosition}
-                            onOpen={openChip(seg.chip)}
-                          />
-                        </span>{' '}
-                      </span>
-                    ))}
+                    {about.segments.map((seg, i) => {
+                      const isLast = i === about.segments.length - 1;
+                      const words = seg.text.split(' ');
+                      const leadingText = isLast && words.length > 1 ? words.slice(0, -1).join(' ') : seg.text;
+                      const trailingWord = isLast && words.length > 1 ? words[words.length - 1] : null;
+                      return (
+                        <span key={i}>
+                          <Words text={leadingText} />{' '}
+                          {trailingWord ? (
+                            <span style={{ whiteSpace: 'nowrap' }}>
+                              <span className={ar.word} aria-hidden="true">
+                                <span className={ar.wordInner} data-reveal="word">
+                                  {trailingWord}
+                                </span>
+                              </span>{' '}
+                              <span className={`${ar.chipWrap} ${ar.chipWrapInline}`} data-reveal="chip">
+                                <ChipButton
+                                  label={seg.chip.label}
+                                  src={seg.chip.src}
+                                  objectPosition={seg.chip.objectPosition}
+                                  onOpen={openChip(seg.chip)}
+                                />
+                              </span>
+                            </span>
+                          ) : (
+                            <>
+                              <span className={`${ar.chipWrap} ${ar.chipWrapInline}`} data-reveal="chip">
+                                <ChipButton
+                                  label={seg.chip.label}
+                                  src={seg.chip.src}
+                                  objectPosition={seg.chip.objectPosition}
+                                  onOpen={openChip(seg.chip)}
+                                />
+                              </span>{' '}
+                            </>
+                          )}
+                        </span>
+                      );
+                    })}
                   </p>
                   <div className={ar.ctaRow} data-reveal="cta">
                     <Link
