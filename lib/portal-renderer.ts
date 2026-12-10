@@ -31,7 +31,7 @@ void main(){
  float arms=.5+.5*sin(a2*2.+vapor*3.);
  float density=smoothstep(.25,.95,vapor*.9+arms*.45);
  float funnel=smoothstep(.022,.13,r);
- float edgeR=.78+uProgress*.065+(fbm(vec2(ang*2.,uNoise*.2))-.5)*.12;
+ float edgeR=.78+uProgress*.065+(fbm(vec2(cos(ang),sin(ang))*1.6+vec2(uNoise*.18,-uNoise*.11))-.5)*.12;
  float env=1.-smoothstep(edgeR*.55,edgeR*1.25,r);
  float pt=smoothstep(0.,1.,uPalette);pt=pt*pt*pt*(pt*(pt*6.-15.)+10.);
  vec3 body=pal(pt,vec3(.045,.27,1.08),vec3(.116,.155,1.063));
@@ -40,8 +40,9 @@ void main(){
  col+=glow*pow(density*env,3.)*.55;
  float core=exp(-r*r*mix(74.,43.,uProgress));
  col+=vec3(.75,.82,1.)*core*.85*funnel;
- // sparks drifting inward
- vec2 g=vec2(a2*7.,log2(max(r,.001))*9.+uInward*14.);
+ // sparks drifting inward (seamless 2*PI periodic angular wrap — zero left-side branch cut)
+ float angWrap=mod(a2,6.2831853)/6.2831853*44.;
+ vec2 g=vec2(angWrap,log2(max(r,.001))*9.+uInward*14.);
  float s=h(floor(g));float sp2=step(.985,s)*smoothstep(.5,0.,length(fract(g)-.5));
  col+=mix(glow,vec3(1.),core*4.)*sp2*env*1.4;
  if(uRupture>.7){col+=glow*smoothstep(.7,1.,uRupture)*exp(-r*r*6.)*.6;}

@@ -813,6 +813,7 @@ uniform float uLift;
 uniform float uStir;
 uniform float uGust;
 uniform vec2 uPointer;
+uniform vec2 uPointerVel;
 uniform vec3 uMoon;
 
 out vec3 vColor;
@@ -864,28 +865,40 @@ void main() {
   float lag = mix(0.05, 0.42, depth);
   float wStem = windAt(uTime - lag, aRoot) + uStir * 0.055 + uGust * 0.09;
 
-  // Localized pointer wind deflection (parts stems & flowers around cursor)
+  // Gentle, light cursor-driven directional sway + whisper-soft proximity parting
   vec2 rootLifted = vec2(aRoot.x, aRoot.y + uLift);
-  vec2 toRoot = rootLifted - uPointer;
-  float pDist = length(toRoot);
-  float localDeflect = exp(-pDist * 8.0) * 0.055 * sign(toRoot.x + 0.0001);
-  float amount = wStem + localDeflect;
+  vec2 crownLifted = vec2(aRoot.x, aRoot.y - height + uLift);
+  vec2 midLifted = mix(rootLifted, crownLifted, 0.65);
+  vec2 toCrown = crownLifted - uPointer;
+  float crownDist = min(length(toCrown), length(midLifted - uPointer));
+  float nearField = exp(-crownDist * 4.8);
+  float closePart = exp(-crownDist * 6.8);
+  float velMag = length(uPointerVel);
 
-  // Quadratic stem bend + subtle arc drop
-  vec2 bend = vec2(height * amount * t * t * 1.85, height * amount * amount * t * t * t * 0.66);
+  // Subtle light sway following cursor direction + gentle parting
+  float cursorSwayX = uPointerVel.x * nearField * 0.22 + clamp(toCrown.x, -0.25, 0.25) * closePart * 0.075;
+  float cursorLiftY = uPointerVel.y * nearField * 0.07 + clamp(toCrown.y, -0.18, 0.18) * closePart * 0.025;
+  float amount = wStem + cursorSwayX;
+
+  // Quadratic stem bend + subtle arc drop + light vertical follow
+  vec2 bend = vec2(
+    height * amount * t * t * 1.85,
+    height * amount * amount * t * t * t * 0.66 + height * cursorLiftY * t * t * 0.55
+  );
   vec2 pos = aPos + bend;
 
-  // Crown wind lag (0.32s) + subtle petal flutter for petals & flower centers
+  // Crown wind lag (0.32s) + light cursor nod + delicate petal flutter
   if (kind > 0.5) {
-    float headWind = windAt(uTime - lag - 0.32, aRoot) + localDeflect * 0.8 + uGust * 0.06;
-    float headAngle = headWind * 0.85;
+    float headWind = windAt(uTime - lag - 0.32, aRoot) + cursorSwayX * 0.42 + uGust * 0.06;
+    float headAngle = clamp(headWind * 0.85, -0.38, 0.38);
     vec2 crownCenter = vec2(aRoot.x, aRoot.y - height) + bend;
     vec2 rel = pos - crownCenter;
     float ca = cos(headAngle);
     float sa = sin(headAngle);
     rel = vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
     if (kind < 1.5) {
-      float flutter = sin(uTime * 2.6 + aPos.x * 26.0 + aPos.y * 19.0) * 0.006 * (0.35 + depth * 0.65);
+      float excite = 1.0 + nearField * min(velMag * 0.85, 0.75);
+      float flutter = sin(uTime * (2.6 + nearField * 1.1) + aPos.x * 26.0 + aPos.y * 19.0) * 0.006 * excite * (0.35 + depth * 0.65);
       rel += vec2(flutter, flutter * 0.45);
     }
     pos = crownCenter + rel;
@@ -991,6 +1004,18 @@ void main() {
   float glow = smoothstep(0.5, 0.05, d);
   vec3 col = mix(uBurstColor, vec3(0.95, 0.94, 0.82), vIsPollen * 0.55);
   fragColor = vec4(col * glow * vAlpha * 1.4, glow * vAlpha);
+}
+`;
+
+const DRAW_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uDrawTex;
+out vec4 fragColor;
+void main() {
+  vec4 d = texture(uDrawTex, vec2(vUv.x, 1.0 - vUv.y));
+  if (d.a < 0.01) discard;
+  fragColor = vec4(d.rgb * 0.58, d.a * 0.82);
 }
 `;
 
@@ -1106,6 +1131,9 @@ void main() {
     requiredMask = 4;
   } else if (moonCell) {
     requiredMask = 8;
+  } else if (skyCell && peak > 0.52) {
+    // Allow bright hand-drawn luminous writing strokes in the sky to use crisp full ASCII shapes
+    requiredMask = 1;
   } else if (skyCell && moonAura > 0.18 && peak > 0.09) {
     requiredMask = 16;
   } else if (skyCell && uHorizon > 0.94 && peak < 0.15) {
@@ -1286,6 +1314,15 @@ interface ActiveBurst {
   startTime: number;
 }
 
+interface DrawSegment {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  createdAt: number;
+  hue: string;
+}
+
 export class AsciiNightEngine {
   private canvas: HTMLCanvasElement;
   private section: HTMLElement;
@@ -1297,6 +1334,7 @@ export class AsciiNightEngine {
   private progSky: WebGLProgram;
   private progField: WebGLProgram;
   private progBurst: WebGLProgram;
+  private progDraw: WebGLProgram;
   private progCells: WebGLProgram;
   private progPrint: WebGLProgram;
 
@@ -1308,6 +1346,11 @@ export class AsciiNightEngine {
 
   private atlasTex: WebGLTexture;
   private shapesTex: WebGLTexture;
+  private drawCanvas: HTMLCanvasElement;
+  private drawCtx: CanvasRenderingContext2D | null;
+  private drawTex: WebGLTexture;
+  private strokes: DrawSegment[] = [];
+  private drawDirty = false;
 
   private sceneFbo: WebGLFramebuffer | null = null;
   private sceneTex: WebGLTexture | null = null;
@@ -1336,13 +1379,22 @@ export class AsciiNightEngine {
   private windGust = 0;
   private pointer = { x: -10, y: -10 };
   private pointerTarget = { x: -10, y: -10 };
+  private pointerVel = { x: 0, y: 0 };
+  private pointerActive = false;
+  private isPointerDown = false;
+  private isDraggingDraw = false;
+  private downPos = { x: 0, y: 0 };
+  private lastDrawPos = { x: 0, y: 0 };
+  private dragDistPx = 0;
+  private activeStrokeHue = '#bfe8ff';
   private bursts: ActiveBurst[] = [];
 
   private io: IntersectionObserver;
   private onResizeBound: () => void;
+  private onPointerDownBound: (e: PointerEvent) => void;
   private onPointerMoveBound: (e: PointerEvent) => void;
+  private onPointerUpBound: (e: PointerEvent) => void;
   private onPointerLeaveBound: () => void;
-  private onClickBound: (e: MouseEvent) => void;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -1367,12 +1419,20 @@ export class AsciiNightEngine {
     if (!gl) throw new Error('WebGL2 unavailable');
     this.gl = gl;
 
-    // Compile all 5 shader programs
+    // Compile all 6 shader programs
     this.progSky = createProgram(gl, QUAD_VS, SKY_FS);
     this.progField = createProgram(gl, FIELD_VS, FIELD_FS);
     this.progBurst = createProgram(gl, BURST_VS, BURST_FS);
+    this.progDraw = createProgram(gl, QUAD_VS, DRAW_FS);
     this.progCells = createProgram(gl, QUAD_VS, CELLS_FS);
     this.progPrint = createProgram(gl, QUAD_VS, PRINT_FS);
+
+    // Offscreen 2D canvas & WebGL texture for drag-to-write luminous ASCII strokes
+    this.drawCanvas = document.createElement('canvas');
+    this.drawCanvas.width = 4;
+    this.drawCanvas.height = 4;
+    this.drawCtx = this.drawCanvas.getContext('2d');
+    this.drawTex = makeTexture(gl, 4, 4, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
 
     this.emptyVao = gl.createVertexArray()!;
 
@@ -1414,28 +1474,112 @@ export class AsciiNightEngine {
     this.resize();
 
     this.onResizeBound = () => this.resize();
-    this.onPointerMoveBound = (e: PointerEvent) => {
+    this.onPointerDownBound = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('input, textarea, button, a, label')) return;
       const rect = this.canvas.getBoundingClientRect();
       if (rect.height <= 0) return;
-      this.pointerTarget.x = (e.clientX - rect.left) / rect.height;
-      this.pointerTarget.y = (e.clientY - rect.top) / rect.height;
+      if (e.pointerType === 'mouse' && this.prevHorizon > 0.12) {
+        e.preventDefault();
+      }
+      const sx = (e.clientX - rect.left) / rect.height;
+      const sy = (e.clientY - rect.top) / rect.height;
+      this.isPointerDown = true;
+      this.isDraggingDraw = false;
+      this.dragDistPx = 0;
+      this.downPos.x = e.clientX;
+      this.downPos.y = e.clientY;
+      this.lastDrawPos.x = sx;
+      this.lastDrawPos.y = sy;
+      this.pointerTarget.x = sx;
+      this.pointerTarget.y = sy;
+      this.pointerActive = true;
+
+      // Pick a harmonious luminous ink color based on nearby flower / sky zone
+      const lift = (1 - this.prevHorizon) * FIELD_LIFT - this.prevHorizon * FIELD_SETTLE;
+      let strokeCol = '#d2f0ff'; // starlight cyan-white
+      for (const a of this.anchors) {
+        if (Math.hypot(sx - a.crownX, sy - (a.crownY + lift)) < Math.max(a.radius * 1.5, 0.14)) {
+          const r = Math.min(255, Math.round(a.color[0] * 255 + 75));
+          const g = Math.min(255, Math.round(a.color[1] * 255 + 75));
+          const b = Math.min(255, Math.round(a.color[2] * 255 + 75));
+          strokeCol = `rgb(${r},${g},${b})`;
+          break;
+        }
+      }
+      this.activeStrokeHue = strokeCol;
     };
-    this.onPointerLeaveBound = () => {
-      this.pointerTarget.x = -10;
-      this.pointerTarget.y = -10;
-    };
-    this.onClickBound = (e: MouseEvent) => {
+    this.onPointerMoveBound = (e: PointerEvent) => {
       const rect = this.canvas.getBoundingClientRect();
       if (rect.height <= 0) return;
       const sx = (e.clientX - rect.left) / rect.height;
       const sy = (e.clientY - rect.top) / rect.height;
-      this.triggerBurstAt(sx, sy);
+
+      if (!this.pointerActive) {
+        this.pointer.x = sx;
+        this.pointer.y = sy;
+        this.pointerActive = true;
+      }
+      this.pointerTarget.x = sx;
+      this.pointerTarget.y = sy;
+
+      if (this.isPointerDown) {
+        this.dragDistPx += Math.hypot(e.clientX - this.downPos.x, e.clientY - this.downPos.y);
+        this.downPos.x = e.clientX;
+        this.downPos.y = e.clientY;
+        if (this.dragDistPx >= 6) {
+          this.isDraggingDraw = true;
+        }
+        if (this.isDraggingDraw) {
+          const distScene = Math.hypot(sx - this.lastDrawPos.x, sy - this.lastDrawPos.y);
+          if (distScene >= 0.004) {
+            const nowSec = (performance.now() - this.startMs) / 1000;
+            this.strokes.push({
+              x0: this.lastDrawPos.x,
+              y0: this.lastDrawPos.y,
+              x1: sx,
+              y1: sy,
+              createdAt: nowSec,
+              hue: this.activeStrokeHue,
+            });
+            if (this.strokes.length > 1400) this.strokes.shift();
+            this.lastDrawPos.x = sx;
+            this.lastDrawPos.y = sy;
+            this.drawDirty = true;
+            this.windGust = Math.max(this.windGust, 0.08);
+          }
+        }
+      }
+    };
+    this.onPointerUpBound = (e: PointerEvent) => {
+      if (!this.isPointerDown) return;
+      const wasDrag = this.isDraggingDraw;
+      this.isPointerDown = false;
+      this.isDraggingDraw = false;
+      if (!wasDrag) {
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.height > 0) {
+          const sx = (e.clientX - rect.left) / rect.height;
+          const sy = (e.clientY - rect.top) / rect.height;
+          this.triggerBurstAt(sx, sy);
+        }
+      }
+    };
+    this.onPointerLeaveBound = () => {
+      this.pointerTarget.x = -10;
+      this.pointerTarget.y = -10;
+      this.pointerActive = false;
+      this.isPointerDown = false;
+      this.isDraggingDraw = false;
     };
 
     window.addEventListener('resize', this.onResizeBound);
+    this.canvas.addEventListener('pointerdown', this.onPointerDownBound);
     window.addEventListener('pointermove', this.onPointerMoveBound, { passive: true });
+    window.addEventListener('pointerup', this.onPointerUpBound, { passive: true });
+    window.addEventListener('pointercancel', this.onPointerUpBound, { passive: true });
     document.addEventListener('pointerleave', this.onPointerLeaveBound);
-    this.canvas.addEventListener('click', this.onClickBound);
 
     this.io = new IntersectionObserver(
       ([entry]) => {
@@ -1526,6 +1670,13 @@ export class AsciiNightEngine {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.sceneTex, 0);
 
+    // Sync offscreen drawing buffer size to scene FBO
+    this.drawCanvas.width = sw;
+    this.drawCanvas.height = sh;
+    gl.bindTexture(gl.TEXTURE_2D, this.drawTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    this.drawDirty = this.strokes.length > 0;
+
     // Ping-pong Cell FBOs: cols x rows with 2 color attachments (RGB Color + Glyph Meta)
     for (let i = 0; i < 2; i++) {
       this.cellColorTex[i] = makeTexture(gl, this.cols, this.rows, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
@@ -1598,9 +1749,23 @@ export class AsciiNightEngine {
     this.windGust *= Math.exp(-3.1 * dt); // ~0.32s gust decay
 
     // Exponential pointer smoothing (~3 rad/s)
-    const pAlpha = 1 - Math.exp(-3 * dt);
+    // Gentle pointer tracking + soft directional cursor velocity for light flower sway
+    const pAlpha = 1 - Math.exp(-7 * dt);
+    const prevPx = this.pointer.x;
+    const prevPy = this.pointer.y;
     this.pointer.x += (this.pointerTarget.x - this.pointer.x) * pAlpha;
     this.pointer.y += (this.pointerTarget.y - this.pointer.y) * pAlpha;
+    if (this.pointerActive && prevPx > -5 && this.pointerTarget.x > -5) {
+      const instVx = clamp((this.pointer.x - prevPx) / dt, -1.15, 1.15);
+      const instVy = clamp((this.pointer.y - prevPy) / dt, -1.15, 1.15);
+      const vBlend = 1 - Math.exp(-7.5 * dt);
+      this.pointerVel.x += (instVx - this.pointerVel.x) * vBlend;
+      this.pointerVel.y += (instVy - this.pointerVel.y) * vBlend;
+    } else {
+      const decay = Math.exp(-5.0 * dt);
+      this.pointerVel.x *= decay;
+      this.pointerVel.y *= decay;
+    }
 
     // Moon trajectory (desktop/landscape exact suho.studio coordinates)
     const moonX = this.aspect * (0.165 + 0.09 * horizon);
@@ -1637,6 +1802,7 @@ export class AsciiNightEngine {
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uStir'), this.stir);
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uGust'), this.windGust);
         gl.uniform2f(gl.getUniformLocation(this.progField, 'uPointer'), this.pointer.x, this.pointer.y);
+        gl.uniform2f(gl.getUniformLocation(this.progField, 'uPointerVel'), this.pointerVel.x, this.pointerVel.y);
         gl.uniform3f(gl.getUniformLocation(this.progField, 'uMoon'), moonX, moonY, moonR);
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uHorizon'), horizon);
         gl.bindVertexArray(this.fieldVao);
@@ -1664,6 +1830,74 @@ export class AsciiNightEngine {
           gl.disable(gl.BLEND);
         }
         gl.disable(gl.SCISSOR_TEST);
+      }
+    }
+
+    /* ── PASS 2C: DRAG-TO-WRITE MILD QUICK-FADING ASCII GARDEN STROKES ── */
+    if (this.strokes.length > 0 && this.drawCtx) {
+      const HOLD_SEC = 0.35;
+      const FADE_SEC = 1.85;
+      const LIFE_SEC = HOLD_SEC + FADE_SEC;
+      const ctx2d = this.drawCtx;
+
+      // Prune expired strokes continuously as you write
+      while (this.strokes.length > 0 && time - this.strokes[0].createdAt > LIFE_SEC) {
+        this.strokes.shift();
+      }
+
+      ctx2d.clearRect(0, 0, sw, sh);
+      if (this.strokes.length > 0) {
+        ctx2d.lineCap = 'round';
+        ctx2d.lineJoin = 'round';
+        const baseW = Math.max(4.5, sh * 0.0125);
+
+        for (let i = 0; i < this.strokes.length; i++) {
+          const seg = this.strokes[i];
+          const age = Math.max(0, time - seg.createdAt);
+          const fadeT = age > HOLD_SEC ? clamp((age - HOLD_SEC) / FADE_SEC, 0, 1) : 0;
+          const alpha = (1 - fadeT) * (1 - fadeT);
+          const windDriftX = fadeT * fadeT * 0.032;
+          const windDriftY = -fadeT * fadeT * 0.012;
+
+          const x0 = ((seg.x0 + windDriftX) / this.aspect) * sw;
+          const y0 = (seg.y0 + windDriftY) * sh;
+          const x1 = ((seg.x1 + windDriftX) / this.aspect) * sw;
+          const y1 = (seg.y1 + windDriftY) * sh;
+
+          // Mild atmospheric outer glow
+          ctx2d.globalAlpha = alpha * 0.16;
+          ctx2d.strokeStyle = seg.hue;
+          ctx2d.lineWidth = baseW * 1.9;
+          ctx2d.beginPath();
+          ctx2d.moveTo(x0, y0);
+          ctx2d.lineTo(x1, y1);
+          ctx2d.stroke();
+
+          // Mild moonlit core stroke
+          ctx2d.globalAlpha = alpha * 0.52;
+          ctx2d.strokeStyle = '#a8d0ee';
+          ctx2d.lineWidth = baseW * 0.9;
+          ctx2d.beginPath();
+          ctx2d.moveTo(x0, y0);
+          ctx2d.lineTo(x1, y1);
+          ctx2d.stroke();
+        }
+        ctx2d.globalAlpha = 1;
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.drawTex);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.drawCanvas);
+
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.useProgram(this.progDraw);
+        gl.uniform1i(gl.getUniformLocation(this.progDraw, 'uDrawTex'), 0);
+        gl.bindVertexArray(this.emptyVao);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disable(gl.BLEND);
+        this.drawDirty = true;
+      } else if (this.drawDirty) {
+        this.drawDirty = false;
       }
     }
 
@@ -1722,15 +1956,18 @@ export class AsciiNightEngine {
   public dispose() {
     cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.onResizeBound);
+    this.canvas.removeEventListener('pointerdown', this.onPointerDownBound);
     window.removeEventListener('pointermove', this.onPointerMoveBound);
+    window.removeEventListener('pointerup', this.onPointerUpBound);
+    window.removeEventListener('pointercancel', this.onPointerUpBound);
     document.removeEventListener('pointerleave', this.onPointerLeaveBound);
-    this.canvas.removeEventListener('click', this.onClickBound);
     this.io.disconnect();
 
     const gl = this.gl;
     gl.deleteProgram(this.progSky);
     gl.deleteProgram(this.progField);
     gl.deleteProgram(this.progBurst);
+    gl.deleteProgram(this.progDraw);
     gl.deleteProgram(this.progCells);
     gl.deleteProgram(this.progPrint);
     gl.deleteVertexArray(this.emptyVao);
@@ -1740,6 +1977,7 @@ export class AsciiNightEngine {
     gl.deleteBuffer(this.burstVbo);
     gl.deleteTexture(this.atlasTex);
     gl.deleteTexture(this.shapesTex);
+    gl.deleteTexture(this.drawTex);
     if (this.sceneFbo) gl.deleteFramebuffer(this.sceneFbo);
     if (this.sceneTex) gl.deleteTexture(this.sceneTex);
     for (let i = 0; i < 2; i++) {
