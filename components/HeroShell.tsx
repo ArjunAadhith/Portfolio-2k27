@@ -7,7 +7,7 @@ import ui from '@/styles/home-interface.module.css';
 import { gsap, ScrollTrigger, markReady, prefersReducedMotion } from '@/lib/motion';
 import { PortalRenderer } from '@/lib/portal-renderer';
 import { SanctuaryRenderer } from '@/lib/sanctuary-renderer';
-import { SanctuaryAudioEngine } from '@/lib/sanctuary-audio';
+import { useSanctuaryAudio } from './AudioProvider';
 import KeywordStage from './KeywordStage';
 import ResumeModal from './ResumeModal';
 import { profile } from '@/lib/content';
@@ -33,10 +33,8 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
   const [sceneReady, setSceneReady] = useState(false);
   const [walk, setWalk] = useState<'start' | 'walking' | 'complete'>('start');
   const [heroScrolling, setHeroScrolling] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
-  const [audioSupported, setAudioSupported] = useState(true);
+  const { soundOn, audioSupported, toggleSound, sample, setProximity } = useSanctuaryAudio();
   const [resumeOpen, setResumeOpen] = useState(false);
-  const audioRef = useRef<SanctuaryAudioEngine | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const active = ACTIVE.includes(phase);
 
@@ -58,16 +56,11 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
   /* ---------- Sanctuary hero 3D WebGL + Web Audio reactive engine ---------- */
   useEffect(() => {
     let r: SanctuaryRenderer | null = null;
-    const audio = new SanctuaryAudioEngine();
-    audioRef.current = audio;
-    if (typeof window === 'undefined' || (!window.AudioContext && !(window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext)) {
-      setAudioSupported(false);
-    }
     const mobile = window.matchMedia('(max-aspect-ratio: 17/20)').matches;
     try {
       r = new SanctuaryRenderer(sceneCanvas.current!, mobile ? '/media/hero/hero-mobile.webp' : '/media/hero/hero-desktop.webp');
       r.focus = mobile ? [0.5, 0.56] : [0.5, 0.62];
-      r.audioSampler = (t, dt) => audio.sample(t, dt);
+      r.audioSampler = (t, dt) => sample(t, dt);
       r.onReady = () => setSceneReady(true);
       r.start();
       if (r.ready) setSceneReady(true);
@@ -82,7 +75,7 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
       end: () => `+=${shell.offsetHeight - window.innerHeight}`,
       onUpdate: (self) => {
         if (r) r.walk = self.progress;
-        audio.setProximity(self.progress, self.isActive || self.progress < 0.98);
+        setProximity(self.progress, self.isActive || self.progress < 0.98);
         const t = window.scrollY - self.start;
         const total = self.end - self.start;
         setWalk(t <= 0 ? 'start' : t < total - 1 ? 'walking' : 'complete');
@@ -90,12 +83,12 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
       },
       onLeave: () => {
         setHeroScrolling(false);
-        audio.setProximity(1, false);
+        setProximity(1, false);
       },
       onToggle: (self) => {
         const vis = self.isActive || self.progress < 1;
         r?.setVisible(vis);
-        audio.setProximity(self.progress, vis);
+        setProximity(self.progress, vis);
       },
     });
     const io = new IntersectionObserver(([e]) => r?.setVisible(e.isIntersecting), { threshold: 0 });
@@ -104,20 +97,10 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
       st.kill();
       io.disconnect();
       r?.destroy();
-      audio.destroy();
-      audioRef.current = null;
+      // Keep ambient music playing seamlessly when navigating to /about
+      setProximity(0.45, false);
     };
-  }, []);
-
-  const toggleSound = async () => {
-    if (!audioRef.current) return;
-    try {
-      const playing = await audioRef.current.toggle();
-      setSoundOn(playing);
-    } catch {
-      setAudioSupported(false);
-    }
-  };
+  }, [sample, setProximity]);
 
   /* ---------- Hero -> About exit (pinned, scrubbed) ---------- */
   useEffect(() => {

@@ -626,8 +626,8 @@ export class SanctuaryAudioEngine {
     this.padFilter.frequency.setTargetAtTime(padCutoff, now, 0.28);
     this.subFilter.frequency.setTargetAtTime(subCutoff, now, 0.28);
 
-    // Softly duck ambience cleanly once visitor leaves the Hero into About/Work
-    const targetLevel = visibleInHero ? 1.0 - Math.max(0, (this.proximity - 0.85) / 0.15) * 0.5 : 0.34;
+    // Keep mysterious ambience warmly audible across Hero, Work, and More About Me
+    const targetLevel = visibleInHero ? 1.0 - Math.max(0, (this.proximity - 0.85) / 0.15) * 0.22 : 0.78;
     this.proximityGain.gain.setTargetAtTime(targetLevel, now, 0.35);
   }
 

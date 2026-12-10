@@ -8,11 +8,18 @@ import { aboutPage } from '@/lib/content';
 import { gsap, ScrollTrigger, getLenis, isCoarse, prefersReducedMotion } from '@/lib/motion';
 import About3DBackdrop from './About3DBackdrop';
 import { usePageTransition } from './PageTransition';
+import { useSanctuaryAudio } from './AudioProvider';
 
 export default function AboutPageView() {
   const pageRef = useRef<HTMLDivElement>(null);
   const trailLayerRef = useRef<HTMLDivElement>(null);
   const { transitionTo } = usePageTransition();
+  const { soundOn, audioSupported, toggleSound, setProximity } = useSanctuaryAudio();
+
+  // Keep ambient soundtrack warmly audible while exploring More About Me
+  useEffect(() => {
+    setProximity(0.45, false);
+  }, [setProximity]);
 
   const handleNavClick = (href: string, label?: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -165,17 +172,20 @@ export default function AboutPageView() {
             },
           }
         );
-        gsap.to('[data-sketch-img]', {
-          y: -16,
-          scale: 1.04,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '[data-story-section]',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1.1,
-          },
-        });
+        gsap.fromTo(
+          '[data-sketch-img]',
+          { scale: 1 },
+          {
+            scale: 1.035,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '[data-story-section]',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.1,
+            },
+          }
+        );
       }
 
       // Skills Laptop 3D tilt-open entrance (exact arjunaadhith.com 52deg -> 0deg feel)
@@ -353,6 +363,23 @@ export default function AboutPageView() {
 
   return (
     <div ref={pageRef} className={s.page}>
+      {audioSupported && (
+        <button
+          type="button"
+          className={s.soundToggle}
+          data-playing={soundOn}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? 'Mute ambient reactive audio' : 'Enable ambient reactive audio'}
+          onClick={toggleSound}
+        >
+          <span className={s.soundBars} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+        </button>
+      )}
       {/* 01. Pure Black 3D Monochrome Hero (No Photo, 100% Centered) */}
       <header className={s.hero} data-about-hero="true">
         <About3DBackdrop className={s.heroCanvas} />
