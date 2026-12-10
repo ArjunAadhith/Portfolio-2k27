@@ -9,6 +9,7 @@ import { PortalRenderer } from '@/lib/portal-renderer';
 import { SanctuaryRenderer } from '@/lib/sanctuary-renderer';
 import { SanctuaryAudioEngine } from '@/lib/sanctuary-audio';
 import KeywordStage from './KeywordStage';
+import ResumeModal from './ResumeModal';
 import { profile } from '@/lib/content';
 
 type Phase = 'booting' | 'loading' | 'rupturing' | 'holding' | 'diving' | 'dissolving' | 'arriving' | 'complete' | 'fallback';
@@ -34,6 +35,7 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
   const [heroScrolling, setHeroScrolling] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [audioSupported, setAudioSupported] = useState(true);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const audioRef = useRef<SanctuaryAudioEngine | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const active = ACTIVE.includes(phase);
@@ -272,24 +274,43 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
                   </p>
                 </div>
               </div>
-              {audioSupported && (
+              <div className={ui.heroTopActions} data-active={active}>
                 <button
                   type="button"
-                  className={ui.soundToggle}
-                  data-active={active}
-                  data-playing={soundOn}
-                  aria-pressed={soundOn}
-                  aria-label={soundOn ? 'Mute ambient reactive audio' : 'Enable ambient reactive audio'}
-                  onClick={toggleSound}
+                  className={ui.resumeButton}
+                  aria-label="Preview and download resume"
+                  onClick={() => setResumeOpen(true)}
                 >
-                  <span className={ui.soundBars} aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+                  <svg className={ui.resumeIcon} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 2.25h5.25L12.5 5.5v8.25a.75.75 0 0 1-.75.75H4a.75.75 0 0 1-.75-.75V3A.75.75 0 0 1 4 2.25Z"
+                      stroke="currentColor"
+                      strokeWidth="1.25"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M9 2.5V5.75h3.25M5.75 8.5h4.5M5.75 11h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                  </svg>
+                  <span>Resume</span>
                 </button>
-              )}
+                {audioSupported && (
+                  <button
+                    type="button"
+                    className={ui.soundToggle}
+                    data-active={active}
+                    data-playing={soundOn}
+                    aria-pressed={soundOn}
+                    aria-label={soundOn ? 'Mute ambient reactive audio' : 'Enable ambient reactive audio'}
+                    onClick={toggleSound}
+                  >
+                    <span className={ui.soundBars} aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+                  </button>
+                )}
+              </div>
               <p className={`${ui.edgeCredit} ${ui.madeBy}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" />
@@ -308,6 +329,7 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
           <path d="M6 2v14M2 12l4 4 4-4" />
         </svg>
       </p>
+      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
       {overlay && (
         <div ref={overlayRef} className={pre.overlay} data-phase={phase} data-preloader-overlay="true">
           {phase === 'fallback' && <div className={pre.fallbackPortal} />}
