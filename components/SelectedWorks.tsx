@@ -203,7 +203,7 @@ export default function SelectedWorks() {
       const topReserve = Math.max(88, vh * 0.14);
       const bottomReserve = clearH + Math.max(96, vh * 0.12);
       const availH = Math.max(180, vh - topReserve - bottomReserve);
-      const maxW = Math.min(vw * (vw < 768 ? 0.88 : 0.56), 760);
+      const maxW = Math.min(vw * (vw < 768 ? 0.9 : 0.6), 840);
       let w = maxW;
       let h = w * (9 / 16);
       if (h > availH) {
@@ -358,24 +358,17 @@ export default function SelectedWorks() {
           const chosen = frameSet[frameIdx]?.complete ? frameSet[frameIdx] : frameSet[0];
           drawFrame(chosen, cx, cy, cw, ch);
 
-          // Dim off-center frames to keep center frame unmistakable (reference moviola look)
-          const dim = 0.64 * (1 - focus);
+          // Dim only off-center flanking frames so the active case study image pops with 100% pure crisp clarity
+          const dim = 0.72 * (1 - focus);
           if (dim > 0.01) {
             ctx.fillStyle = `rgba(1, 4, 11, ${dim.toFixed(3)})`;
             ctx.fillRect(cx, cy, cw, ch);
           }
 
-          // Subtle film vignette on active frame
-          const grad = ctx.createRadialGradient(cx + cw / 2, cy + ch / 2, cw * 0.28, cx + cw / 2, cy + ch / 2, cw * 0.72);
-          grad.addColorStop(0, 'rgba(0,0,0,0)');
-          grad.addColorStop(1, 'rgba(1,4,11,0.2)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(cx, cy, cw, ch);
-
           ctx.restore();
 
-          // Subtle hairline border around active frame
-          ctx.strokeStyle = `rgba(243, 243, 239, ${(0.04 + 0.1 * focus).toFixed(3)})`;
+          // Crisp highlight hairline around active case study frame
+          ctx.strokeStyle = `rgba(248, 250, 255, ${(0.05 + 0.17 * focus).toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
         }

@@ -797,7 +797,7 @@ export const experience = {
 };
 
 export const contact = {
-  eyebrow: 'Open for work — internships and full-time roles',
+  eyebrow: 'Available for creative collaborations & new opportunities',
   titleLines: ['Let’s create', 'something meaningful.'],
   lead: 'Creative design, interfaces and digital products. Based in Chennai, working anywhere.',
 };

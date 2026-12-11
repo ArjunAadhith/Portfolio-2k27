@@ -35,7 +35,7 @@ const SHAPE_SAMPLES: ReadonlyArray<[number, number]> = [
 
 const SKY_INK: [number, number, number] = [0.009, 0.016, 0.032];
 const FIELD_LIFT = 0.56;
-const FIELD_SETTLE = 0.06;
+const FIELD_SETTLE = 0.145;
 
 /* ── Deterministic PRNG ── */
 function mulberry32(seed: number) {
@@ -467,7 +467,7 @@ function buildMeadowGeometry(aspect: number) {
   for (let row = 0; row < 7; row++) {
     const a = row / 6; // 0 far -> 1 near
     const plantCount = Math.round((isDesktop ? 3.5 : 2.6) + (isDesktop ? 42 : 28) * Math.pow(1 - a, 3.2));
-    const yRow = 0.62 + a * 0.44; // settled y will lift by -0.06, so far horizon lands right at y ~ 0.43..0.56
+    const yRow = 0.65 + a * 0.35; // settled y lifts by -0.145, rising vividly above the wooden table while keeping clean sky below the full-size Moon
 
     // Background grass tufts along horizon & mid rows (airy, dark forest-green)
     const tuftCount = Math.round(10 + (1 - a) * 18);
@@ -520,32 +520,32 @@ function buildMeadowGeometry(aspect: number) {
     }
   }
 
-  /* ── Iconic Blue Drooping Accent Clusters (left, mid-left, right) matching suho.studio ── */
+  /* ── Iconic Blue Drooping Accent Clusters (elevated clearly above the wooden table) ── */
   const blueAccents = [
-    { x: aspect * 0.085, y: 0.65, h: 0.12, r: 0.052, sp: 2 as const },
-    { x: aspect * 0.175, y: 0.74, h: 0.15, r: 0.044, sp: 2 as const },
-    { x: aspect * 0.340, y: 0.72, h: 0.16, r: 0.056, sp: 1 as const },
-    { x: aspect * 0.855, y: 0.76, h: 0.17, r: 0.062, sp: 2 as const },
+    { x: aspect * 0.09, y: 0.59, h: 0.15, r: 0.054, sp: 2 as const },
+    { x: aspect * 0.18, y: 0.64, h: 0.17, r: 0.048, sp: 2 as const },
+    { x: aspect * 0.36, y: 0.61, h: 0.18, r: 0.058, sp: 1 as const },
+    { x: aspect * 0.85, y: 0.60, h: 0.19, r: 0.064, sp: 2 as const },
   ];
   for (const ba of blueAccents) {
-    addCurvedBlade(ba.x, ba.y + 0.14, ba.h + 0.14, 0.012, 0.0032, 0.001, 8, 0.72, stemBase, bladeMid);
-    addFlowerHead(ba.x + 0.012, ba.y, ba.x, ba.y + 0.14, ba.h + 0.14, 0.72, ba.r, ba.sp, 'field', 0.22);
+    addCurvedBlade(ba.x, ba.y + 0.24, ba.h + 0.24, 0.012, 0.0032, 0.001, 8, 0.72, stemBase, bladeMid);
+    addFlowerHead(ba.x + 0.012, ba.y, ba.x, ba.y + 0.24, ba.h + 0.24, 0.72, ba.r, ba.sp, 'field', 0.22);
   }
 
-  /* ── Companion Violet Flower (subtle on wide desktop left, fuller on narrow viewports) ── */
-  if (!isDesktop) {
-    const vx = aspect * 0.26;
-    const vy = 0.80;
-    addCurvedBlade(vx, 1.08, 1.08 - vy, -0.015, 0.0048, 0.0016, 12, 0.88, stemBase, bladeMid);
-    addFlowerHead(vx - 0.015, vy, vx, 1.08, 1.08 - vy, 0.88, 0.082, 0, 'violet', 0.16);
+  /* ── Companion Violet Flower blooming prominently above-left of the wooden table ── */
+  {
+    const vx = aspect * (isDesktop ? 0.27 : 0.25);
+    const vy = isDesktop ? 0.66 : 0.69;
+    addCurvedBlade(vx, 1.12, 1.12 - vy, -0.015, 0.0046, 0.0015, 12, 0.88, stemBase, bladeMid);
+    addFlowerHead(vx - 0.015, vy, vx, 1.12, 1.12 - vy, 0.88, isDesktop ? 0.072 : 0.078, 0, 'violet', 0.16);
   }
 
-  /* ── HERO FOREGROUND CRIMSON ROSE ("blood", species 1, multi-ring layered petals) ── */
-  const heroX = aspect * (isDesktop ? 0.572 : 0.58);
-  const heroRootY = 1.12;
-  const heroCrownY = isDesktop ? 0.805 : 0.82;
+  /* ── HERO FOREGROUND CRIMSON ROSE ("blood") elevated cleanly above the wooden tabletop ── */
+  const heroX = aspect * (isDesktop ? 0.60 : 0.62);
+  const heroRootY = 1.15;
+  const heroCrownY = isDesktop ? 0.675 : 0.70;
   const heroStemH = heroRootY - heroCrownY;
-  const heroRadius = isDesktop ? 0.172 : 0.152;
+  const heroRadius = isDesktop ? 0.156 : 0.142;
 
   // Curved 14-segment dark forest-green hero stem + 2 subtle leaves
   addCurvedBlade(heroX, heroRootY, heroStemH, 0.008, 0.0062, 0.0024, 14, 0.96, stemBase, bladeMid);
@@ -810,6 +810,7 @@ layout(location = 4) in vec3 aNormal;
 uniform float uTime;
 uniform float uAspect;
 uniform float uLift;
+uniform float uBloom;
 uniform float uStir;
 uniform float uGust;
 uniform vec2 uPointer;
@@ -880,32 +881,54 @@ void main() {
   float cursorLiftY = uPointerVel.y * nearField * 0.07 + clamp(toCrown.y, -0.18, 0.18) * closePart * 0.025;
   float amount = wStem + cursorSwayX;
 
-  // Quadratic stem bend + subtle arc drop + light vertical follow
+  // Sunrise botanical rise: stems emerge bent/curved from below, then straighten upright as light hits
+  float plantSign = sign(sin(aRoot.x * 39.7 + aRoot.y * 23.1) + 0.001);
+  float rowLag = (1.0 - depth) * 0.16;
+  float stemStraight = smoothstep(0.04 + rowLag * 0.5, 0.68 + rowLag * 0.5, uBloom);
+  float stemDroop = (1.0 - stemStraight) * (1.0 - stemStraight);
+  vec2 droopBend = vec2(
+    plantSign * height * 0.36 * stemDroop * t * t,
+    height * 0.48 * stemDroop * t * t
+  );
+
+  // Quadratic stem bend + subtle arc drop + light vertical follow + sunrise stem straightening
   vec2 bend = vec2(
     height * amount * t * t * 1.85,
     height * amount * amount * t * t * t * 0.66 + height * cursorLiftY * t * t * 0.55
-  );
+  ) + droopBend;
   vec2 pos = aPos + bend;
 
-  // Crown wind lag (0.32s) + light cursor nod + delicate petal flutter
+  // Crown wind lag (0.32s) + sunrise upward bud-to-bloom unfurling + light cursor nod + delicate petal flutter
   if (kind > 0.5) {
+    float rowDelay = (1.0 - depth) * 0.20;
+    float bloomLocal = smoothstep(0.24 + rowDelay, 0.94 + rowDelay * 0.3, uBloom);
+    float bloomOpen = bloomLocal * bloomLocal * (3.0 - 2.0 * bloomLocal);
+    float bloomElastic = bloomOpen * (1.0 + 0.055 * sin(bloomOpen * 3.14159));
+
     float headWind = windAt(uTime - lag - 0.32, aRoot) + cursorSwayX * 0.42 + uGust * 0.06;
-    float headAngle = clamp(headWind * 0.85, -0.38, 0.38);
+    float droopHeadTilt = plantSign * 0.68 * stemDroop;
+    float headAngle = clamp(headWind * 0.85, -0.38, 0.38) + droopHeadTilt;
     vec2 crownCenter = vec2(aRoot.x, aRoot.y - height) + bend;
     vec2 rel = pos - crownCenter;
+
+    // Folded upward bud -> wide open blossom as sunlight hits (petals spread outward & open up)
+    float foldWidth = mix(0.24, 1.0, bloomElastic);
+    float foldCupY = mix(rel.y * 0.48 - abs(rel.x) * 0.68, rel.y, bloomElastic);
+    rel = vec2(rel.x * foldWidth, foldCupY);
+
     float ca = cos(headAngle);
     float sa = sin(headAngle);
     rel = vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
     if (kind < 1.5) {
       float excite = 1.0 + nearField * min(velMag * 0.85, 0.75);
-      float flutter = sin(uTime * (2.6 + nearField * 1.1) + aPos.x * 26.0 + aPos.y * 19.0) * 0.006 * excite * (0.35 + depth * 0.65);
+      float flutter = sin(uTime * (2.6 + nearField * 1.1) + aPos.x * 26.0 + aPos.y * 19.0) * 0.006 * excite * (0.35 + depth * 0.65) * bloomOpen;
       rel += vec2(flutter, flutter * 0.45);
     }
     pos = crownCenter + rel;
   }
 
-  // Apply scroll-driven vertical meadow lift
-  pos.y += uLift;
+  // Apply smooth vertical meadow lift (garden rises gracefully from below into the light)
+  pos.y += uLift + (1.0 - stemStraight) * (0.05 + depth * 0.08);
 
   vColor = aColor;
   vNormal = aNormal;
@@ -1373,6 +1396,10 @@ export class AsciiNightEngine {
   private raf = 0;
   private startMs = performance.now();
   private arrivalStartMs: number | null = null;
+  private autoBloom = false;
+  private bloomStartMs: number | null = null;
+  private bloomCompleteFired = false;
+  private onBloomComplete?: () => void;
   private prevFrameMs = performance.now();
   private prevHorizon = 0;
   private stir = 0;
@@ -1390,6 +1417,7 @@ export class AsciiNightEngine {
   private bursts: ActiveBurst[] = [];
 
   private io: IntersectionObserver;
+  private bloomIo: IntersectionObserver | null = null;
   private onResizeBound: () => void;
   private onPointerDownBound: (e: PointerEvent) => void;
   private onPointerMoveBound: (e: PointerEvent) => void;
@@ -1401,13 +1429,16 @@ export class AsciiNightEngine {
     section: HTMLElement,
     readingEl: HTMLElement | null,
     cameraEl: HTMLElement | null,
-    reduced: boolean
+    reduced: boolean,
+    options?: { autoBloom?: boolean; onBloomComplete?: () => void }
   ) {
     this.canvas = canvas;
     this.section = section;
     this.readingEl = readingEl;
     this.cameraEl = cameraEl;
     this.reduced = reduced;
+    this.autoBloom = Boolean(options?.autoBloom);
+    this.onBloomComplete = options?.onBloomComplete;
 
     const gl = canvas.getContext('webgl2', {
       alpha: false,
@@ -1477,7 +1508,7 @@ export class AsciiNightEngine {
     this.onPointerDownBound = (e: PointerEvent) => {
       if (!e.isPrimary || e.button !== 0) return;
       const target = e.target as HTMLElement | null;
-      if (target && target.closest('input, textarea, button, a, label')) return;
+      if (target && target.closest('input, textarea, button, a, label, [data-physics-icon]')) return;
       const rect = this.canvas.getBoundingClientRect();
       if (rect.height <= 0) return;
       if (e.pointerType === 'mouse' && this.prevHorizon > 0.12) {
@@ -1592,9 +1623,26 @@ export class AsciiNightEngine {
     );
     this.io.observe(this.section);
 
+    if (this.autoBloom) {
+      this.bloomIo = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && this.bloomStartMs === null) {
+            this.bloomStartMs = performance.now();
+          }
+        },
+        { threshold: 0.35 }
+      );
+      this.bloomIo.observe(this.section);
+    }
+
     if (this.reduced) {
       this.arrivalStartMs = performance.now() - 3000;
+      this.bloomStartMs = performance.now() - 4000;
       this.renderFrame(performance.now());
+      if (this.autoBloom && !this.bloomCompleteFired) {
+        this.bloomCompleteFired = true;
+        this.onBloomComplete?.();
+      }
     } else {
       const tick = (now: number) => {
         if (this.visible) {
@@ -1726,20 +1774,53 @@ export class AsciiNightEngine {
     const readingRect = this.readingEl?.getBoundingClientRect();
 
     let horizon = 0;
-    if (cameraRect && cameraRect.height > 0) {
-      horizon = smoothstep(0, 1, clamp((canvasRect.top + canvasRect.height - cameraRect.top) / cameraRect.height, 0, 1));
+    let bloom = 1;
+    let fieldClip = 0;
+
+    if (this.autoBloom) {
+      if (this.reduced) {
+        horizon = 1;
+        bloom = 1;
+      } else if (this.bloomStartMs !== null) {
+        const elapsed = Math.max(0, nowMs - this.bloomStartMs);
+        // Slow upward rise (0 -> 1 over 1.85s) + stems straighten upright & buds bloom open (0.30s -> 2.55s)
+        const riseT = clamp(elapsed / 1850, 0, 1);
+        horizon = 1 - Math.pow(1 - riseT, 3);
+        const bloomT = clamp((elapsed - 280) / 2250, 0, 1);
+        bloom = smoothstep(0, 1, bloomT);
+
+        if (elapsed >= 2580 && !this.bloomCompleteFired) {
+          this.bloomCompleteFired = true;
+          this.onBloomComplete?.();
+        }
+      } else {
+        horizon = 0;
+        bloom = 0;
+      }
+      this.canvas.dataset.horizon = horizon.toFixed(3);
+      this.canvas.dataset.readingBottom = '0.000';
+      this.canvas.dataset.fieldClip = '0.000';
     } else {
-      const secRect = this.section.getBoundingClientRect();
-      const totalScroll = Math.max(1, this.section.offsetHeight - canvasRect.height);
-      horizon = smoothstep(0, 1, clamp(-secRect.top / totalScroll, 0, 1));
+      if (cameraRect && cameraRect.height > 0) {
+        horizon = smoothstep(0, 1, clamp((canvasRect.top + canvasRect.height - cameraRect.top) / cameraRect.height, 0, 1));
+      } else {
+        const secRect = this.section.getBoundingClientRect();
+        const totalScroll = Math.max(1, this.section.offsetHeight - canvasRect.height);
+        horizon = smoothstep(0, 1, clamp(-secRect.top / totalScroll, 0, 1));
+      }
+
+    if (this.visible) {
+      // Ensure meadow stays fully visible and unclipped when scrolled to the bottom of the footer
     }
-
     const readingBottom = readingRect && canvasRect.height > 0 ? (readingRect.bottom - canvasRect.top) / canvasRect.height : 0;
-    const fieldClip = readingBottom <= 0 ? 0 : clamp(readingBottom + 1 / this.rows, 0, 1);
+    const fieldClipRaw = readingBottom <= 0.02 ? 0 : clamp(readingBottom + 1 / this.rows, 0, 1);
+    fieldClip = horizon > 0.85 ? 0 : fieldClipRaw;
+    bloom = smoothstep(0.06, 0.88, horizon);
 
-    this.canvas.dataset.horizon = horizon.toFixed(3);
-    this.canvas.dataset.readingBottom = clamp(readingBottom, 0, 1).toFixed(3);
-    this.canvas.dataset.fieldClip = fieldClip.toFixed(3);
+      this.canvas.dataset.horizon = horizon.toFixed(3);
+      this.canvas.dataset.readingBottom = clamp(readingBottom, 0, 1).toFixed(3);
+      this.canvas.dataset.fieldClip = fieldClip.toFixed(3);
+    }
 
     // Scroll stir & wind gust decay
     const dH = Math.abs(horizon - this.prevHorizon) / dt;
@@ -1767,9 +1848,9 @@ export class AsciiNightEngine {
       this.pointerVel.y *= decay;
     }
 
-    // Moon trajectory (desktop/landscape exact suho.studio coordinates)
-    const moonX = this.aspect * (0.165 + 0.09 * horizon);
-    const moonY = 0.42 - 0.205 * horizon;
+    // Exact original full-size Moon positioned cleanly in upper sky so it NEVER merges with the elevated flower garden
+    const moonX = this.aspect * (0.165 + 0.085 * horizon);
+    const moonY = 0.26 - 0.11 * horizon;
     const moonR = 0.105 + 0.035 * horizon;
     const lift = (1 - horizon) * FIELD_LIFT - horizon * FIELD_SETTLE;
 
@@ -1799,6 +1880,7 @@ export class AsciiNightEngine {
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uTime'), time);
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uAspect'), this.aspect);
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uLift'), lift);
+        gl.uniform1f(gl.getUniformLocation(this.progField, 'uBloom'), bloom);
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uStir'), this.stir);
         gl.uniform1f(gl.getUniformLocation(this.progField, 'uGust'), this.windGust);
         gl.uniform2f(gl.getUniformLocation(this.progField, 'uPointer'), this.pointer.x, this.pointer.y);
@@ -1962,6 +2044,7 @@ export class AsciiNightEngine {
     window.removeEventListener('pointercancel', this.onPointerUpBound);
     document.removeEventListener('pointerleave', this.onPointerLeaveBound);
     this.io.disconnect();
+    this.bloomIo?.disconnect();
 
     const gl = this.gl;
     gl.deleteProgram(this.progSky);
