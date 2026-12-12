@@ -210,22 +210,34 @@
   transform: translateX(-2px);
 }
 
-/* Pgian dark outline on bright lime gradient */
+/* Pgian crisp white pill on vibrant lime gradient -> obsidian + signature lime hover */
 .page[data-theme='pgian'] .backBtn {
+  background: #ffffff;
   color: #0a0a0a;
-  border: 1px solid #0a0a0a;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 10px 28px rgba(10, 42, 0, 0.16);
 }
 
 .page[data-theme='pgian'] .backBtn::before {
   background: #0a0a0a;
 }
 
-.page[data-theme='pgian'] .backArrow {
-  background: rgba(10, 10, 10, 0.08);
+.page[data-theme='pgian'] .backBtn:hover,
+.page[data-theme='pgian'] .backBtn:focus-visible {
+  color: #ccff00;
+  border-color: #0a0a0a;
 }
 
-.page[data-theme='pgian'] .backBtn:hover .backArrow {
-  background: rgba(255, 255, 255, 0.18);
+.page[data-theme='pgian'] .backArrow {
+  background: #0a0a0a;
+  color: #ccff00;
+}
+
+.page[data-theme='pgian'] .backBtn:hover .backArrow,
+.page[data-theme='pgian'] .backBtn:focus-visible .backArrow {
+  background: #ccff00;
+  color: #0a0a0a;
+  transform: translateX(-3px);
 }
 
 /* KFC crisp white pill on #E4002B red */
