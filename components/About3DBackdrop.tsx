@@ -23,7 +23,7 @@ export default function About3DBackdrop({ className }: { className?: string }) {
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
     renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -62,8 +62,8 @@ export default function About3DBackdrop({ className }: { className?: string }) {
     const rig = new THREE.Group();
     scene.add(rig);
 
-    // 1. Dark obsidian-chrome sculpted torus knot centerpiece
-    const knotGeo = new THREE.TorusKnotGeometry(1.42, 0.34, 220, 40, 2, 3);
+    // 1. Dark obsidian-chrome sculpted torus knot centerpiece (optimized geometry for instant zero-hitch mount)
+    const knotGeo = new THREE.TorusKnotGeometry(1.42, 0.34, 140, 24, 2, 3);
     const knotMat = new THREE.MeshPhysicalMaterial({
       color: 0x0b0c10,
       metalness: 0.94,

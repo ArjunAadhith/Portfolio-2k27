@@ -138,6 +138,20 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
   /* ---------- Portal intro sequence ---------- */
   useEffect(() => {
     const reduced = prefersReducedMotion();
+    const arrivingViaTransition =
+      document.documentElement.dataset.pageTransition === 'active' ||
+      Boolean(window.location.hash && window.location.hash !== '#top');
+
+    // Skip the portal preloader cleanly when returning from /about to /#about or /#contact
+    if (arrivingViaTransition) {
+      setPct(100);
+      setPhase('complete');
+      setOverlay(false);
+      markReady();
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+      return;
+    }
+
     let renderer: PortalRenderer | null = null;
     const state = { progress: 0, rupture: 0, palette: 0, dive: 0, dissolve: 0 };
     let lastPct = -1;

@@ -1,0 +1,59 @@
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  margin-top: -48px;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-120px, -120px, 0) scale(0.4);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.cursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.label {
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #000000;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.arrow {
+  display: inline-block;
+  margin-left: 5px;
+  margin-top: -1px;
+  flex-shrink: 0;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 63.99rem) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* Hide default system cursor cleanly over any major project or About showcase marked with data-view-cursor="true" */
+@media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+  :global([data-view-cursor='true']),
+  :global([data-view-cursor='true'] *) {
+    cursor: none !important;
+  }
+}

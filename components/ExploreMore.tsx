@@ -454,6 +454,7 @@ export default function ExploreMore() {
               target="_blank"
               rel="noopener noreferrer"
               className={s.ringCard}
+              data-view-cursor="true"
               data-studio={project.studio ? 'true' : undefined}
               draggable={false}
               aria-label={`Open ${project.title}`}

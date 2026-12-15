@@ -27,11 +27,7 @@ export default function AboutPageView() {
     transitionTo(href, { label });
   };
 
-  const zohoIdx = Math.max(
-    0,
-    aboutPage.experiences.findIndex((e) => e.company.toLowerCase().includes('zoho'))
-  );
-  const [openIdx, setOpenIdx] = useState<number | null>(zohoIdx);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   // Cursor-trail refs for Beyond Design
   const lastSpawnRef = useRef({ x: -999, y: -999 });
@@ -497,9 +493,6 @@ export default function AboutPageView() {
                       </span>
                       <span className={s.expPeriod}>{exp.period}</span>
                     </span>
-                    <span className={s.expPlus} aria-hidden="true">
-                      +
-                    </span>
                   </button>
                   <div className={s.expBody} data-open={isOpen} aria-hidden={!isOpen}>
                     <div className={s.expBodyInner}>
@@ -606,7 +599,7 @@ export default function AboutPageView() {
                 <span>Get in touch</span>
                 <span aria-hidden="true">↗</span>
               </Link>
-              <Link href="/" className={s.outroBtn} onClick={handleNavClick('/', 'Portfolio')}>
+              <Link href="/#about" className={s.outroBtn} onClick={handleNavClick('/#about', 'About')}>
                 <span aria-hidden="true">←</span>
                 <span>Back to portfolio</span>
               </Link>
@@ -621,11 +614,11 @@ export default function AboutPageView() {
 
       {/* Consistent Pure-Dark Floating Bottom Nav Pill */}
       <nav className={s.floatingNav} data-about-nav="true" aria-label="About page navigation">
-        <Link href="/" aria-label="Arjun Aadhith — Back to portfolio" onClick={handleNavClick('/', 'Portfolio')}>
+        <Link href="/#about" aria-label="Arjun Aadhith — Back to About section" onClick={handleNavClick('/#about', 'About')}>
           <span className={s.navMark} aria-hidden="true" />
         </Link>
         <span className={s.navCenter}>About Me</span>
-        <Link href="/" className={s.navBack} onClick={handleNavClick('/', 'Portfolio')}>
+        <Link href="/#about" className={s.navBack} onClick={handleNavClick('/#about', 'About')}>
           <span aria-hidden="true">←</span>
           <span>Back</span>
         </Link>

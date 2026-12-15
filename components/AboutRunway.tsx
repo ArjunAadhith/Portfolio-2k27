@@ -61,7 +61,10 @@ function ChipButton({
       className={`${ar.chip} ${feature ? ar.chipFeature : ''}`}
       data-hidden="false"
       aria-label={`Open ${label}`}
-      onClick={(e) => onOpen(e.currentTarget)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen(e.currentTarget);
+      }}
     >
       <span className={ar.chipMedia} aria-hidden="true">
         <img src={src} alt="" loading="lazy" style={{ objectPosition: objectPosition || '50% 50%' }} />
@@ -375,6 +378,7 @@ export default function AboutRunway() {
                       onClick={(e) => {
                         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                         e.preventDefault();
+                        e.stopPropagation();
                         transitionTo('/about', { label: 'About Me' });
                       }}
                     >

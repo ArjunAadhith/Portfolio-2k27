@@ -13,6 +13,7 @@ import OffTheClock from './OffTheClock';
 import ExploreMore from './ExploreMore';
 import ExperienceTrust from './ExperienceTrust';
 import ContactNight from './ContactNight';
+import ViewCursor from './ViewCursor';
 
 export default function PortfolioExperience() {
   const [heroActive, setHeroActive] = useState(false);
@@ -50,6 +51,7 @@ export default function PortfolioExperience() {
         <ExperienceTrust />
         <ContactNight />
       </main>
+      <ViewCursor />
     </LightboxProvider>
   );
 }

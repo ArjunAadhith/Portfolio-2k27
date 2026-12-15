@@ -46,6 +46,7 @@ function StripCard({ strip }: { strip: Strip }) {
       <button
         type="button"
         className={lt.frameButton}
+        data-view-cursor="true"
         style={{ aspectRatio: '9 / 16' }}
         aria-label={`Open ${strip.caption} exploration gallery (${strip.frames.length} pieces)`}
         onPointerMove={onMove}

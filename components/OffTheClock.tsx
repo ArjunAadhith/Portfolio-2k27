@@ -428,6 +428,7 @@ export default function OffTheClock() {
                       type="button"
                       className={eu.chapterFrame}
                       data-active={activeFilm === i}
+                      data-view-cursor="true"
                       style={{ aspectRatio: film.ratio }}
                       aria-label={`Inspect ${film.title}`}
                       onClick={(e) => openFilm(film, e.currentTarget)}

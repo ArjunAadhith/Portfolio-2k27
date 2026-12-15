@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import s from './PageTransition.module.css';
-import { gsap, prefersReducedMotion } from '@/lib/motion';
+import { gsap, ScrollTrigger, getLenis, prefersReducedMotion } from '@/lib/motion';
 
 export type TransitionOptions = {
   label?: string;
@@ -33,6 +33,7 @@ function normalizePath(href: string) {
 function defaultLabelFor(href: string) {
   const path = normalizePath(href);
   if (path === '/about') return 'About Me';
+  if (href.includes('#about')) return 'About';
   if (href.includes('#contact')) return 'Contact';
   return 'Portfolio';
 }
@@ -55,7 +56,14 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   const targetPathRef = useRef<string | null>(null);
   const targetHashRef = useRef<string>('');
   const fallbackTimerRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+
+  // Warmly prefetch sibling route immediately so clicking has zero network fetch stall
+  useEffect(() => {
+    if (pathname === '/') router.prefetch('/about');
+    else if (pathname === '/about') router.prefetch('/');
+  }, [pathname, router]);
 
   const openTopLayer = useCallback(() => {
     const el = overlayRef.current as (HTMLDivElement & { showPopover?: () => void }) | null;
@@ -65,7 +73,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
         el.showPopover();
       }
     } catch {
-      // Ignore browsers without popover API; fixed z-index 99999 handles stacking
+      // Fallback to z-index: 99999
     }
   }, []);
 
@@ -88,13 +96,17 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       window.clearTimeout(fallbackTimerRef.current);
       fallbackTimerRef.current = null;
     }
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
 
     const cols = colsRef.current.filter(Boolean) as HTMLDivElement[];
     const eb = eyebrowRef.current;
     const ti = titleRef.current;
     const hl = hairlineRef.current;
 
-    // Notify newly mounted page (e.g. AboutPageView) right as the curtain starts peeling open
+    // Notify newly mounted route right as the 5 ribbons begin peeling upward
     window.dispatchEvent(new CustomEvent('page-transition:reveal'));
 
     tlRef.current?.kill();
@@ -114,46 +126,67 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       tl.to(hl, { scaleX: 0, transformOrigin: '100% 50%', opacity: 0, duration: 0.24, ease: 'power3.in' }, 0);
     }
     if (ti) {
-      tl.to(ti, { yPercent: -115, opacity: 0, duration: 0.3, ease: 'power3.in' }, 0.02);
+      tl.to(ti, { y: 0, yPercent: -115, opacity: 0, duration: 0.3, ease: 'power3.in', force3D: true }, 0.02);
     }
     if (eb) {
-      tl.to(eb, { yPercent: -115, opacity: 0, duration: 0.26, ease: 'power3.in' }, 0.04);
+      tl.to(eb, { y: 0, yPercent: -115, opacity: 0, duration: 0.26, ease: 'power3.in', force3D: true }, 0.04);
     }
 
-    tl.set(cols, { transformOrigin: '50% 0%' }, 0.14);
+    // 5 staggered ribbons glide continuously upward via GPU translate3d
     tl.to(
       cols,
       {
-        scaleY: 0,
+        y: 0,
+        yPercent: -102,
         duration: 0.62,
         ease: 'expo.inOut',
+        force3D: true,
         stagger: { each: 0.042, from: 'center' },
       },
-      0.14
+      0.12
     );
   }, [closeTopLayer]);
 
-  /* Trigger seamless curtain peel-open once Next.js mounts the destination pathname */
+  /* Settle new route + WebGL compile cleanly behind the 5 solid ribbons before peeling upward at 60fps */
   useEffect(() => {
     if (phaseRef.current !== 'waiting') return;
     if (targetPathRef.current && pathname === targetPathRef.current) {
-      // Wait 2 frames so the new route paints cleanly beneath the obsidian veil before peeling up
       let raf1 = 0;
       let raf2 = 0;
-      raf1 = requestAnimationFrame(() => {
-        if (targetHashRef.current) {
-          const el = document.querySelector(targetHashRef.current);
-          if (el) el.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
-        } else {
-          window.scrollTo(0, 0);
+
+      const jumpToHash = () => {
+        const hash = targetHashRef.current;
+        if (!hash) {
+          getLenis()?.scrollTo(0, { immediate: true, force: true });
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          return;
         }
-        raf2 = requestAnimationFrame(() => {
-          revealOut();
-        });
+        const el = document.querySelector<HTMLElement>(hash);
+        if (!el) return;
+        const y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY + 2));
+        getLenis()?.scrollTo(y, { immediate: true, force: true });
+        window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+        ScrollTrigger.update();
+      };
+
+      raf1 = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        jumpToHash();
+        settleTimerRef.current = window.setTimeout(() => {
+          jumpToHash();
+          raf2 = requestAnimationFrame(() => {
+            revealOut();
+          });
+        }, 180);
       });
+
       return () => {
         cancelAnimationFrame(raf1);
         cancelAnimationFrame(raf2);
+        if (settleTimerRef.current !== null) {
+          window.clearTimeout(settleTimerRef.current);
+          settleTimerRef.current = null;
+        }
       };
     }
   }, [pathname, revealOut]);
@@ -164,7 +197,6 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       const hashIdx = href.indexOf('#');
       const targetHash = hashIdx >= 0 ? href.slice(hashIdx) : '';
 
-      // Reduced motion or already on same path without hash -> instant clean navigation
       if (prefersReducedMotion()) {
         opts?.onCovered?.();
         router.push(href);
@@ -178,69 +210,71 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
 
       setLabel(opts?.label ?? defaultLabelFor(href));
       setEyebrow(opts?.eyebrow ?? 'Arjun Aadhith');
-      setActive(true);
       document.documentElement.dataset.pageTransition = 'active';
 
-      // Prefetch destination immediately while curtains sweep in
+      // Set exact starting transforms BEFORE making overlay visible (zero flash frame or residual offset!)
+      const cols = colsRef.current.filter(Boolean) as HTMLDivElement[];
+      const eb = eyebrowRef.current;
+      const ti = titleRef.current;
+      const hl = hairlineRef.current;
+      tlRef.current?.kill();
+      gsap.set(cols, { x: 0, y: 0, yPercent: 102, scaleY: 1, force3D: true });
+      if (eb) gsap.set(eb, { x: 0, y: 0, yPercent: 115, opacity: 0, force3D: true });
+      if (ti) gsap.set(ti, { x: 0, y: 0, yPercent: 115, opacity: 0, force3D: true });
+      if (hl) gsap.set(hl, { scaleX: 0, transformOrigin: '0% 50%', opacity: 0 });
+
+      setActive(true);
+      openTopLayer();
       router.prefetch(targetPath);
 
       requestAnimationFrame(() => {
-        openTopLayer();
-        const cols = colsRef.current.filter(Boolean) as HTMLDivElement[];
-        const eb = eyebrowRef.current;
-        const ti = titleRef.current;
-        const hl = hairlineRef.current;
-
-        tlRef.current?.kill();
-        gsap.set(cols, { scaleY: 0, transformOrigin: '50% 100%' });
-        if (eb) gsap.set(eb, { yPercent: 115, opacity: 0 });
-        if (ti) gsap.set(ti, { yPercent: 115, opacity: 0 });
-        if (hl) gsap.set(hl, { scaleX: 0, transformOrigin: '0% 50%', opacity: 0 });
-
         const tl = gsap.timeline({
           onComplete: () => {
             phaseRef.current = 'waiting';
-            // Close any open modal/lightbox invisibly behind the solid curtain
             opts?.onCovered?.();
             if (targetPath === pathname) {
               if (targetHash) {
-                const el = document.querySelector(targetHash);
-                if (el) el.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+                const el = document.querySelector<HTMLElement>(targetHash);
+                if (el) {
+                  const y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY + 2));
+                  getLenis()?.scrollTo(y, { immediate: true, force: true });
+                  window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+                }
               }
-              window.setTimeout(() => revealOut(), 160);
+              settleTimerRef.current = window.setTimeout(() => revealOut(), 160);
             } else {
-              router.push(href);
-              // Safety fallback so curtain can never get stuck even on slow hydration
+              router.push(href, { scroll: false });
               fallbackTimerRef.current = window.setTimeout(() => {
                 revealOut();
-              }, 1400);
+              }, 1500);
             }
           },
         });
         tlRef.current = tl;
 
-        // 5 staggered obsidian ribbons sweep seamlessly upward
+        // 5 staggered obsidian ribbons sweep seamlessly upward from bottom -> full coverage
         tl.to(
           cols,
           {
-            scaleY: 1,
+            y: 0,
+            yPercent: 0,
             duration: 0.56,
             ease: 'expo.inOut',
+            force3D: true,
             stagger: { each: 0.04, from: 'center' },
           },
           0
         );
         if (eb) {
-          tl.to(eb, { yPercent: 0, opacity: 1, duration: 0.34, ease: 'power3.out' }, 0.28);
+          tl.to(eb, { y: 0, yPercent: 0, opacity: 1, duration: 0.34, ease: 'power3.out', force3D: true }, 0.28);
         }
         if (ti) {
-          tl.to(ti, { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power4.out' }, 0.31);
+          tl.to(ti, { y: 0, yPercent: 0, opacity: 1, duration: 0.42, ease: 'power4.out', force3D: true }, 0.31);
         }
         if (hl) {
           tl.to(hl, { scaleX: 1, opacity: 1, duration: 0.38, ease: 'power3.inOut' }, 0.36);
         }
-        // Subtle 140ms hold so the editorial centerpiece breathes cleanly before route reveal
-        tl.to({}, { duration: 0.14 });
+        tl.to({}, { duration: 0.1 });
       });
     },
     [openTopLayer, pathname, revealOut, router]
@@ -250,6 +284,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
     return () => {
       tlRef.current?.kill();
       if (fallbackTimerRef.current !== null) window.clearTimeout(fallbackTimerRef.current);
+      if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
     };
   }, []);
 
