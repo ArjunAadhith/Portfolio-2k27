@@ -408,10 +408,10 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                       className={s.mediaLink}
                       aria-label={`Open ${item.alt}`}
                     >
-                      <img src={item.src} alt={item.alt} className={s.media} data-dir={navDir} draggable={false} />
+                      <img src={item.src} alt={item.alt} className={s.media} data-dir={navDir} decoding="async" draggable={false} />
                     </a>
                   ) : (
-                    <img key={item.src} src={item.src} alt={item.alt} className={s.media} data-dir={navDir} />
+                    <img key={item.src} src={item.src} alt={item.alt} className={s.media} data-dir={navDir} decoding="async" />
                   ))}
 
                 {redirectEnabled && (

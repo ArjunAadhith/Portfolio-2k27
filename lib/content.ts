@@ -619,16 +619,24 @@ export type ExploreProject = {
   category: Exclude<ExploreCategory, 'All'>;
   src: string;
   href: string;
+  /** Short badge kind shown on card & shelf caption (e.g. '3D Concept', 'Shipped', 'Experiment') */
+  kind: string;
+  /** Rich multi-paragraph concept story displayed in the bottom project sheet */
+  concept: string[];
+  /** Metadata tags displayed as `kind · tag1 · tag2` below the concept */
+  tags: string[];
+  /** Featured 2x2 bento span in Playground Grid mode */
+  featured?: boolean;
   /** Dark studio backdrop for transparent 3D GIFs */
   studio?: boolean;
 };
 
-/** Complete Multidisciplinary Creative Showcase ("Explore More") from arjunaadhith.com */
+/** Complete Multidisciplinary Playground ("Playground") from arjunaadhith.com */
 export const exploreMore = {
-  eyebrow: 'Multidisciplinary Archive · 13 Works',
-  title: 'Explore More',
+  eyebrow: 'Multidisciplinary Playground · 13 Works',
+  title: 'Playground',
   lead: '3D models, graphic posters, brand identities, browser games, and interactive experiments from across my archive.',
-  cta: 'Explore More',
+  cta: 'Explore the Playground',
   categories: ['All', 'Graphic Design', 'Logos', '3D Model', 'Game', 'Wallpapers', 'Others'] as ExploreCategory[],
   projects: [
     {
@@ -636,105 +644,186 @@ export const exploreMore = {
       title: 'Aston Martin Modern Design',
       label: '3D Model',
       category: '3D Model',
+      kind: '3D Concept',
       src: '/media/multi/aston-martin-3d.gif',
       href: 'https://3d-car-model-design.netlify.app/',
+      featured: true,
       studio: true,
+      concept: [
+        'A studio-lit 3D modeling study of the Aston Martin Valhalla, crafted to capture aerodynamic body contours, sculpted carbon-fiber surfaces, and dramatic automotive rim lighting.',
+        'Every panel crease and wheel arch was modeled and shaded in Blender, then brought onto the web as an interactive real-time showcase to study how physical reflections feel inside a minimal dark stage.',
+      ],
+      tags: ['Blender 3D', 'Automotive', 'Lighting'],
     },
     {
       id: 2,
       title: 'WallStack',
       label: 'Wallpaper',
       category: 'Wallpapers',
+      kind: 'Shipped',
       src: '/media/multi/wallstack.webp',
       href: 'https://wallstack.vercel.app/',
+      featured: true,
+      concept: [
+        'A curated digital gallery and wallpaper platform I designed and built from scratch to house my poster series — including Never Settle, Awaken, and the McLaren collection.',
+        'The layout focuses on zero-friction visual browsing so typography, grain, and color grading remain the hero while visitors preview and download high-resolution artwork effortlessly.',
+      ],
+      tags: ['Visual Design', 'Web Platform', 'Art Direction'],
     },
     {
       id: 3,
       title: 'Creative Visual Design',
       label: 'Graphic Design',
       category: 'Graphic Design',
+      kind: 'Exploration',
       src: '/media/multi/m3.webp',
       href: 'https://nike-shoe-design.netlify.app/',
+      concept: [
+        'An editorial product composition exploring bold sneaker advertising aesthetics — combining dynamic perspective, high-contrast color blocking, and crisp typographic hierarchy.',
+        'Built to test how static graphic poster sensibilities translate into an interactive landing hero with punchy silhouette depth and balanced negative space.',
+      ],
+      tags: ['Poster Art', 'Typography', 'Product Visuals'],
     },
     {
       id: 4,
-      title: 'Brand Identity',
+      title: 'Brand Identity — RideEase',
       label: 'Logo Design',
       category: 'Logos',
+      kind: 'Identity',
       src: '/media/multi/rideease.webp',
       href: 'https://rideease-logo.netlify.app/',
+      concept: [
+        'A clean, motion-inspired mark and visual identity created for RideEase — a modern car rental experience built around effortless booking and urban mobility.',
+        'The geometry pairs sleek automotive speed lines with approachable curvature so the emblem reads crisply across app icons, signage, and digital interfaces.',
+      ],
+      tags: ['Logo Design', 'Branding', 'Geometry'],
     },
     {
       id: 5,
       title: 'Organic Brand Identity',
       label: 'Logo Design',
       category: 'Logos',
+      kind: 'Identity',
       src: '/media/multi/thl.webp',
       href: 'https://thl-logo.netlify.app/',
+      concept: [
+        'A nature-rooted brand identity crafted around calm, organic forms and earthy visual balance — emphasizing authenticity, purity, and warmth.',
+        'Developed from hand-drawn emblem explorations into a scalable vector system suited for packaging, digital storefronts, and editorial collateral.',
+      ],
+      tags: ['Logo Design', 'Visual System', 'Packaging'],
     },
     {
       id: 6,
       title: 'QR Code Generator',
       label: 'Frontend Development',
       category: 'Others',
+      kind: 'Utility',
       src: '/media/multi/qr.webp',
       href: 'https://qr-code-gens.netlify.app/',
+      concept: [
+        'A lightweight, instant QR code generator designed around clarity and speed — turning any URL or text snippet into a clean, downloadable code in a single step.',
+        'Focused on removing clutter common to online utilities by pairing crisp feedback states with a minimal, distraction-free interface.',
+      ],
+      tags: ['Frontend', 'Micro-Tool', 'UI Design'],
     },
     {
       id: 7,
       title: 'Account Form Validation UI',
       label: 'Frontend Development',
       category: 'Others',
+      kind: 'Component',
       src: '/media/multi/form.webp',
       href: 'https://formvalidation-ui.netlify.app/',
+      concept: [
+        'An interaction study in real-time form validation — exploring how micro-copy, inline states, and gentle visual cues can make sign-up flows feel reassuring rather than punitive.',
+        'Every input state transitions cleanly with instant feedback on format, strength, and completion so users never have to guess what went wrong.',
+      ],
+      tags: ['Interaction', 'Forms', 'Frontend'],
     },
     {
       id: 8,
       title: 'Neumorphic Calculator Interface',
       label: 'UI Development',
       category: 'Others',
+      kind: 'Concept',
       src: '/media/multi/cals.webp',
       href: 'https://neumorphic-calcs.netlify.app/',
+      concept: [
+        'A tactile soft-UI experiment translating physical desk-calculator hardware into the browser using layered dual-directional shadows and recessed press states.',
+        'Explored surface light direction, button depth, and crisp numeric legibility so every key feels physically depressible on click.',
+      ],
+      tags: ['Soft UI', 'CSS Craft', 'Prototyping'],
     },
     {
       id: 9,
       title: 'Highway Rush Game',
       label: 'Game Development',
       category: 'Game',
+      kind: 'Playable',
       src: '/media/multi/car-game.webp',
       href: 'https://mini-car-game.netlify.app/',
+      concept: [
+        'A fast-paced arcade highway racer designed and coded from scratch to run natively in the browser with responsive lane dodging and escalating speed.',
+        'Built as an off-the-clock experiment in game loops, collision feel, visual rhythm, and instant pick-up-and-play feedback.',
+      ],
+      tags: ['Game Dev', 'Canvas', 'Arcade'],
     },
     {
       id: 10,
       title: 'Portfolio 2k26',
       label: 'Portfolio Website',
       category: 'Others',
+      kind: 'Archive',
       src: '/media/multi/portfolio-2k26.gif',
       href: 'https://arjunaadhith-portfolio-2k26.netlify.app/',
+      featured: true,
+      concept: [
+        'My 2026 personal portfolio edition — combining bold editorial typography, physics-driven footer interactions, and case study storytelling into a cohesive personal showcase.',
+        'Served as a creative stepping stone for experimenting with kinetic micro-interactions, dark/light contrast, and custom motion choreography.',
+      ],
+      tags: ['Web Design', 'Motion', 'Archive'],
     },
     {
       id: 11,
       title: 'Portfolio 2k25',
       label: 'Portfolio Website',
       category: 'Others',
+      kind: 'Archive',
       src: '/media/multi/portfolio-2k25.gif',
       href: 'https://arjunaadhith-portfolio-2k25.netlify.app/',
+      concept: [
+        'An earlier milestone in my personal portfolio journey — focused on clean grid presentation, fast load performance, and straightforward project discovery.',
+        'Preserved in the Playground as a snapshot of how my visual craft, typography, and frontend engineering have evolved year over year.',
+      ],
+      tags: ['Web Design', 'Frontend', 'Archive'],
     },
     {
       id: 12,
       title: 'Duplicate Finder Pro',
       label: 'Frontend Development',
       category: 'Others',
+      kind: 'Shipped',
       src: '/media/multi/duplicate-finder.webp',
       href: 'https://duplicate-finder-pro.vercel.app/',
+      concept: [
+        'A sleek product landing experience designed and engineered for Duplicate Finder Pro — translating a technical storage-cleanup utility into a trustworthy, modern software brand.',
+        'Structured around scannable feature highlights, clear visual proof, and direct store conversion paths.',
+      ],
+      tags: ['Product Web', 'UI/UX', 'Shipped'],
     },
     {
       id: 13,
       title: 'Duplicate Finder Pro App',
       label: 'App Development',
       category: 'Others',
+      kind: 'Shipped',
       src: '/media/multi/dddas.webp',
       href: 'https://play.google.com/store/apps/details?id=com.nikocomet.duplicatefinderpro',
+      concept: [
+        'An Android utility application published on the Google Play Store that scans, groups, and safely clears duplicate photos, videos, and files to reclaim device storage.',
+        'Designed the mobile UX around effortless one-tap scanning, transparent file previews, and confidence-building cleanup summaries.',
+      ],
+      tags: ['Android App', 'Mobile UX', 'Play Store'],
     },
   ] as ExploreProject[],
 };

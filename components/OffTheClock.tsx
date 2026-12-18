@@ -347,7 +347,7 @@ export default function OffTheClock() {
           >
             <section className={eu.cover} aria-label={offTheClock.title} data-scene="off-the-clock-cover">
               <div className={eu.coverMedia} data-otc-media="true" aria-hidden="true">
-                <img src={offTheClock.cover} alt="" className={eu.coverImage} loading="lazy" />
+                <img src={offTheClock.cover} alt="" className={eu.coverImage} loading="lazy" decoding="async" />
                 <span className={eu.coverChromatic} />
               </div>
               <h2 className={eu.coverTitle}>
@@ -414,7 +414,7 @@ export default function OffTheClock() {
                         {film.titleImage ? (
                           <>
                             <span className={eu.srOnly}>{film.title}</span>
-                            <img src={film.titleImage} alt="" aria-hidden="true" className={eu.titleImage} />
+                            <img src={film.titleImage} alt="" aria-hidden="true" className={eu.titleImage} decoding="async" />
                           </>
                         ) : film.titleStyle === 'ransom' ? (
                           <RansomTitle text={film.title} idPrefix={film.id} />
@@ -433,7 +433,7 @@ export default function OffTheClock() {
                       aria-label={`Inspect ${film.title}`}
                       onClick={(e) => openFilm(film, e.currentTarget)}
                     >
-                      <img src={film.media} alt={film.title} className={eu.chapterVideo} loading="lazy" />
+                      <img src={film.media} alt={film.title} className={eu.chapterVideo} loading="lazy" decoding="async" />
                       <span className={eu.chapterPlay} aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M7 17L17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />

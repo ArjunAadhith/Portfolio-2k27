@@ -20,9 +20,10 @@ export default function Showreel({ items, active }: { items: ShowreelItem[]; act
   const stageRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
-  const [time, setTime] = useState(0);
+  const [idx, setIdx] = useState(0);
   const [cursorVisible, setCursorVisible] = useState(false);
   const timeRef = useRef(0);
+  const idxRef = useRef(0);
   const duration = items.length * SLIDE;
   const { open } = useLightbox();
 
@@ -30,25 +31,45 @@ export default function Showreel({ items, active }: { items: ShowreelItem[]; act
     if (!active) return;
     let raf = 0;
     let last = performance.now();
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.intersectionRatio >= 0.4), { threshold: [0, 0.4, 1] });
-    io.observe(stageRef.current!);
+    let visible = false;
+
     const loop = (t: number) => {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
       const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
-      if (visible) {
-        timeRef.current = (timeRef.current + dt) % duration;
-        if (fillRef.current) fillRef.current.style.transform = `scaleX(${timeRef.current / duration})`;
-        setTime(timeRef.current);
+      timeRef.current = (timeRef.current + dt) % duration;
+      if (fillRef.current) fillRef.current.style.transform = `scaleX(${timeRef.current / duration})`;
+      const nextIdx = Math.floor(timeRef.current / SLIDE) % items.length;
+      if (nextIdx !== idxRef.current) {
+        idxRef.current = nextIdx;
+        setIdx(nextIdx);
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.intersectionRatio >= 0.4;
+        if (visible && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(loop);
+        } else if (!visible && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { threshold: [0, 0.4, 1] }
+    );
+    io.observe(stageRef.current!);
+
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [active, duration]);
+  }, [active, duration, items.length]);
 
   // Exact arjunaadhith.com circular difference-blend `VIEW ↗` cursor tracking with smooth lerp
   useEffect(() => {
@@ -137,7 +158,6 @@ export default function Showreel({ items, active }: { items: ShowreelItem[]; act
     };
   }, []);
 
-  const idx = Math.floor(time / SLIDE) % items.length;
   const activeItem = items[idx] ?? items[0];
 
   return (
@@ -165,6 +185,7 @@ export default function Showreel({ items, active }: { items: ShowreelItem[]; act
               alt={it.alt}
               className={s.film}
               loading="lazy"
+              decoding="async"
               draggable={false}
               style={{
                 position: 'absolute',

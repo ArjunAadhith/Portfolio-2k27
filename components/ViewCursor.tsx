@@ -91,8 +91,10 @@ export default function ViewCursor() {
     const shouldActivateAt = (el: Element | null): boolean => {
       if (!el || dragging) return false;
       if (document.documentElement.dataset.pageTransition === 'active') return false;
-      // Never show over dialogs/modals or navigation chrome
-      if (el.closest('[role="dialog"], [data-nav-shell], [data-nav-panel]')) return false;
+      // Never show over navigation chrome, or over dialogs unless explicitly opted in (e.g. Playground gallery)
+      if (el.closest('[data-nav-shell], [data-nav-panel]')) return false;
+      const dialog = el.closest('[role="dialog"]');
+      if (dialog && dialog.getAttribute('data-view-cursor-allow') !== 'true') return false;
       return Boolean(el.closest('[data-view-cursor="true"]'));
     };
 

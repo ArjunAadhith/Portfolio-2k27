@@ -13,7 +13,7 @@ const LABELS: Record<SectionKey, string> = {
   work: 'Work',
   shorts: 'Explorations',
   personal: 'Off the Clock',
-  explore: 'Explore More',
+  explore: 'Playground',
   clients: 'Experience',
   contact: 'Contact',
 };

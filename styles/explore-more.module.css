@@ -248,31 +248,33 @@
   }
 }
 
-/* Single clean theme-matched CTA button */
+/* Portfolio dark-to-blue wipe pill CTA ("Explore the Playground →") */
 .cta {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.88rem 1.7rem;
+  justify-content: center;
+  gap: 0.65rem;
+  height: 46px;
+  padding: 0 1.45rem 0 1.65rem;
   border-radius: 999px;
   border: 1px solid var(--color-ink);
   background: var(--color-ink);
   color: var(--color-paper);
-  font-family: var(--font-major);
-  font-size: var(--type-interface);
-  font-weight: var(--font-weight-interface);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1;
   cursor: pointer;
+  box-shadow: 0 0.85rem 2.2rem rgba(16, 16, 15, 0.14);
   transition:
     transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.24s var(--ease-out),
     color 0.24s var(--ease-out),
     box-shadow 0.36s var(--ease-out);
-  box-shadow: 0 0.85rem 2.2rem rgba(16, 16, 15, 0.14);
 }
 
 .cta::before {
@@ -300,18 +302,24 @@
   transform-origin: 0% 50%;
 }
 
+.cta:active {
+  transform: translateY(0) scale(0.985);
+}
+
 .cta:focus-visible {
   outline: 2px solid var(--color-blue);
   outline-offset: 3px;
 }
 
 .ctaArrow {
-  display: inline-block;
+  display: block;
+  flex-shrink: 0;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cta:hover .ctaArrow {
-  transform: translate(2px, -2px);
+.cta:hover .ctaArrow,
+.cta:focus-visible .ctaArrow {
+  transform: translateX(3px);
 }
 
 @media (max-width: 47.99rem) {

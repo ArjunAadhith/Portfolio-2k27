@@ -433,7 +433,7 @@ export default function AboutRunway() {
                 <div className={pt.trail} aria-hidden="true">
                   {SHORT_TRAIL.map((t, i) => (
                     <figure key={i} className={pt.trailItem} data-trail-kind="short" style={{ ['--trail-ratio' as string]: '9 / 16', ['--trail-width' as string]: t.w }}>
-                      <img className={pt.trailVideo} src={t.src} alt="" loading="lazy" />
+                      <img className={pt.trailVideo} src={t.src} alt="" loading="lazy" decoding="async" />
                     </figure>
                   ))}
                 </div>
@@ -457,7 +457,7 @@ export default function AboutRunway() {
                         ['--trail-radius' as string]: '6.02% / 10.55%',
                       }}
                     >
-                      <img className={pt.trailVideo} src={t.src} alt="" loading="lazy" />
+                      <img className={pt.trailVideo} src={t.src} alt="" loading="lazy" decoding="async" />
                     </figure>
                   ))}
                 </div>

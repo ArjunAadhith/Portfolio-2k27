@@ -101,49 +101,56 @@ export default function ExperienceTrust() {
     resize();
     window.addEventListener('resize', resize);
 
+    let last = performance.now();
+    const draw = (now: number) => {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
+      last = now;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, vw, vh);
+      const cx = vw * 0.5;
+      const cy = vh * 0.485;
+      const p = dustProgressRef.current;
+
+      // Cloud subtly condenses & intensifies during the finale DESIGNED return (0.72..0.88)
+      const condense = p > 0.7 ? clamp01((p - 0.7) / 0.14) : 0;
+      const spreadScale = 1 - condense * 0.22;
+      const rx = Math.min(vw * 0.44, 560) * spreadScale;
+      const ry = Math.min(vh * 0.24, 210) * spreadScale;
+      const boost = 1 + condense * 0.48;
+      const t = now * 0.001;
+
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        const driftX = Math.sin(t * 0.55 + pt.phase) * 9 + pt.speedX * Math.cos(t * 0.35 + pt.phase) * 140;
+        const driftY = Math.cos(t * 0.48 + pt.phase * 1.3) * 6 + pt.speedY * Math.sin(t * 0.3 + pt.phase) * 90;
+        const x = cx + pt.nx * rx + driftX;
+        const y = cy + pt.ny * ry + driftY;
+        const twinkle = 0.62 + 0.38 * Math.sin(t * pt.twinkleSpeed + pt.phase);
+        ctx.globalAlpha = Math.min(0.88, pt.alpha * twinkle * boost);
+        ctx.fillStyle = pt.isBlue ? '#8295ff' : '#1a1e2c';
+        ctx.fillRect(x, y, pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(draw);
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
         visible = entries[0]?.isIntersecting ?? false;
+        if (visible && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(draw);
+        } else if (!visible && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
       },
       { threshold: 0.01 }
     );
     io.observe(root);
-
-    let last = performance.now();
-    const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (visible) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, vw, vh);
-        const cx = vw * 0.5;
-        const cy = vh * 0.485;
-        const p = dustProgressRef.current;
-
-        // Cloud subtly condenses & intensifies during the finale DESIGNED return (0.72..0.88)
-        const condense = p > 0.7 ? clamp01((p - 0.7) / 0.14) : 0;
-        const spreadScale = 1 - condense * 0.22;
-        const rx = Math.min(vw * 0.44, 560) * spreadScale;
-        const ry = Math.min(vh * 0.24, 210) * spreadScale;
-        const boost = 1 + condense * 0.48;
-        const t = now * 0.001;
-
-        for (let i = 0; i < particles.length; i++) {
-          const pt = particles[i];
-          const driftX = Math.sin(t * 0.55 + pt.phase) * 9 + pt.speedX * Math.cos(t * 0.35 + pt.phase) * 140;
-          const driftY = Math.cos(t * 0.48 + pt.phase * 1.3) * 6 + pt.speedY * Math.sin(t * 0.3 + pt.phase) * 90;
-          const x = cx + pt.nx * rx + driftX;
-          const y = cy + pt.ny * ry + driftY;
-          const twinkle = 0.62 + 0.38 * Math.sin(t * pt.twinkleSpeed + pt.phase);
-          ctx.globalAlpha = Math.min(0.88, pt.alpha * twinkle * boost);
-          ctx.fillStyle = pt.isBlue ? '#8295ff' : '#1a1e2c';
-          ctx.fillRect(x, y, pt.size, pt.size);
-        }
-        ctx.globalAlpha = 1;
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(raf);

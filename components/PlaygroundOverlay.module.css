@@ -1,0 +1,932 @@
+/* ==========================================================================
+   Playground Overlay — David Theophine-Inspired Interactive Gallery
+   Grid (Bento + Columns Slider FLIP) · Shelf (3D Cover Flow) · Concept Sheet
+   Fully responsive across desktop, tablet, and mobile viewports
+   ========================================================================== */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #ffffff;
+  color: #10100f;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  animation: pg-overlay-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pg-overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Top-right Close Button + Centered Controls Row ---- */
+
+.closeBtn {
+  position: fixed;
+  top: max(1.15rem, env(safe-area-inset-top));
+  right: clamp(1rem, 2.6vw, 2rem);
+  z-index: 40;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 16, 15, 0.1);
+  background: rgba(16, 16, 15, 0.045);
+  color: #10100f;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  padding: 0;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.closeBtn span {
+  grid-area: 1 / 1;
+  width: 0.92rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.closeBtn span:first-child {
+  transform: rotate(45deg);
+}
+
+.closeBtn span:last-child {
+  transform: rotate(-45deg);
+}
+
+.closeBtn:hover,
+.closeBtn:focus-visible {
+  background: #10100f;
+  border-color: #10100f;
+  color: #ffffff;
+  transform: rotate(90deg) scale(1.05);
+}
+
+/* ---- Centered Controls Row: Segmented [Grid | Shelf] + Collapsible Slider ---- */
+
+.controlsWrap {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(1.35rem, calc(0.85rem + env(safe-area-inset-top))) clamp(3.8rem, 7vw, 5.5rem) 1.15rem;
+  user-select: none;
+}
+
+.controlsRow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Segmented Pill Switcher */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(16, 16, 15, 0.06);
+  height: 40px;
+}
+
+.segThumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.07),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.segmented[data-mode='shelf'] .segThumb {
+  transform: translateX(100%);
+}
+
+.segBtn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: rgba(16, 16, 15, 0.46);
+  cursor: pointer;
+  transition: color 0.22s ease;
+  white-space: nowrap;
+}
+
+.segBtn[data-active='true'] {
+  color: #10100f;
+}
+
+.segBtn:hover:not([data-active='true']) {
+  color: rgba(16, 16, 15, 0.72);
+}
+
+.segIcon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Collapsible Columns Density Slider (visible in Grid mode, collapses smoothly in Shelf mode) */
+.sliderCollapse {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  max-width: 214px;
+  margin-left: 16px;
+  opacity: 1;
+  transition:
+    max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease;
+}
+
+.sliderCollapse[data-hidden='true'] {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sliderBox {
+  position: relative;
+  width: 184px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-inline: 18px;
+  box-sizing: border-box;
+}
+
+.sliderTrack {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(16, 16, 15, 0.12);
+  pointer-events: none;
+}
+
+.sliderFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: #10100f;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sliderTicks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  padding-inline: 1px;
+}
+
+.sliderTick {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(16, 16, 15, 0.24);
+  transition: background-color 0.2s ease;
+}
+
+.sliderTick[data-filled='true'] {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* Custom black-ring thumb with crisp white center dot & halo (matches reference exactly) */
+.sliderThumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #10100f;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 1px 4px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+  transition:
+    left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sliderThumb::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+}
+
+.sliderBox:hover .sliderThumb,
+.sliderBox:focus-within .sliderThumb {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.sliderInput {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
+  width: calc(100% - 20px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   GRID MODE — Dense Bento Grid with Smooth FLIP Column Zoom
+   ========================================================================== */
+
+.gridScroll {
+  position: relative;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0.35rem clamp(1rem, 2.8vw, 2.5rem) max(4.5rem, calc(3rem + env(safe-area-inset-bottom)));
+}
+
+.bentoGrid {
+  --pg-cols: 4;
+  --pg-gap: 16px;
+  --pg-row: 220px;
+  width: min(100%, 92rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--pg-cols), minmax(0, 1fr));
+  grid-auto-rows: var(--pg-row);
+  grid-auto-flow: dense;
+  gap: var(--pg-gap);
+}
+
+.gridCard {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.055);
+  transition: box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.gridCard[data-featured='true'] {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.gridCard[data-studio='true'] {
+  background: radial-gradient(66% 58% at 50% 58%, rgba(45, 136, 255, 0.32) 0%, #071024 72%, #050a16 100%);
+}
+
+.gridCard:hover,
+.gridCard:focus-visible {
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.1);
+}
+
+.gridCard:focus-visible {
+  outline: 2px solid #10100f;
+  outline-offset: 3px;
+}
+
+.gridImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.008);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.gridCard[data-studio='true'] .gridImg {
+  object-fit: contain;
+  transform: none;
+  padding: clamp(0.6rem, 1.5vw, 1.4rem);
+}
+
+.gridCard:hover .gridImg,
+.gridCard:focus-visible .gridImg {
+  transform: scale(1.04);
+}
+
+.gridCard[data-studio='true']:hover .gridImg,
+.gridCard[data-studio='true']:focus-visible .gridImg {
+  transform: scale(1.03);
+}
+
+/* Hover Corner Pills (bottom-left title, bottom-right kind badge) */
+.cardBadges {
+  position: absolute;
+  inset: auto 12px 12px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gridCard:hover .cardBadges,
+.gridCard:focus-visible .cardBadges {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cardPill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(16, 16, 15, 0.56);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
+}
+
+.cardKindPill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 16, 15, 0.44);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Soft bottom fade scrim in Grid mode (matches reference bottom edge dissolve) */
+.bottomFade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5.5rem;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* ==========================================================================
+   SHELF MODE — Exact David Theophine 3D Cover Flow Stage
+   ========================================================================== */
+
+.shelfStage {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  overflow: clip;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.shelfStage:active {
+  cursor: grabbing;
+}
+
+.shelfCard {
+  position: absolute;
+  isolation: isolate;
+  border-radius: 20px;
+  border: 0;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.045),
+    0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.shelfCard[data-studio='true'] {
+  background: radial-gradient(66% 58% at 50% 58%, rgba(45, 136, 255, 0.34) 0%, #071024 72%, #050a16 100%);
+}
+
+.shelfCard[data-center='true'] {
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.055),
+    0 22px 54px rgba(0, 0, 0, 0.11);
+}
+
+.shelfCard:focus-visible {
+  outline: 2px solid #10100f;
+  outline-offset: 4px;
+}
+
+.shelfImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.008);
+  pointer-events: none;
+}
+
+.shelfCard[data-studio='true'] .shelfImg {
+  object-fit: contain;
+  transform: none;
+  padding: clamp(0.75rem, 1.8vw, 1.6rem);
+}
+
+/* Per-item captions matching David Theophine: 18px regular, 14px above/below, blur + slide */
+.shelfHeaderLabel,
+.shelfFooterLabel {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  max-width: min(88vw, 34rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.6667;
+  letter-spacing: -0.0139em;
+  pointer-events: none;
+  z-index: 30;
+  will-change: transform, opacity, filter;
+}
+
+.shelfStage[data-sheet-open='true'] .shelfHeaderLabel,
+.shelfStage[data-sheet-open='true'] .shelfFooterLabel {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.shelfHeaderLabel {
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.shelfFooterLabel {
+  color: rgba(0, 0, 0, 0.32);
+}
+
+/* ==========================================================================
+   PROJECT CONCEPT BOTTOM SHEET (David Theophine Bottom Sheet)
+   ========================================================================== */
+
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(10, 10, 10, 0.42);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: max(1.25rem, env(safe-area-inset-top));
+  animation: pg-backdrop-in 0.32s ease both;
+}
+
+@keyframes pg-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sheetBackdrop[data-closing='true'] {
+  animation: pg-backdrop-out 0.28s ease forwards;
+}
+
+@keyframes pg-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.sheet {
+  position: relative;
+  width: min(100%, 57.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  background: #ffffff;
+  color: #10100f;
+  border-radius: 36px 36px 0 0;
+  box-shadow: 0 -14px 60px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  will-change: transform;
+  animation: pg-sheet-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pg-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.sheet[data-closing='true'] {
+  animation: pg-sheet-out 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes pg-sheet-out {
+  from {
+    transform: translateY(var(--sheet-drag-y, 0px));
+  }
+  to {
+    transform: translateY(104%);
+  }
+}
+
+/* Interactive Top Drag Handle Pill (morphs subtly on hover, drags down to close) */
+.sheetHandleBar {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 14px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: #ffffff;
+  cursor: grab;
+  touch-action: none;
+  z-index: 5;
+}
+
+.sheetHandleBar:active {
+  cursor: grabbing;
+}
+
+.sheetHandleSvg {
+  width: 48px;
+  height: 12px;
+  display: block;
+  overflow: visible;
+}
+
+.sheetHandlePath {
+  stroke: rgba(16, 16, 15, 0.22);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: stroke 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheetHandleBar:hover .sheetHandlePath {
+  stroke: rgba(16, 16, 15, 0.48);
+  transform: translateY(1.5px);
+}
+
+.sheetBody {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 16, 15, 0.16) transparent;
+  padding: 0.35rem clamp(1.25rem, 4.5vw, 3.5rem) max(3.25rem, calc(2.5rem + env(safe-area-inset-bottom)));
+}
+
+.sheetMediaFrame {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 48.5rem;
+  max-height: min(56svh, 520px);
+  aspect-ratio: 16 / 10;
+  margin-inline: auto;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.07);
+}
+
+.sheetMediaFrame[data-studio='true'] {
+  background: radial-gradient(66% 58% at 50% 58%, rgba(45, 136, 255, 0.34) 0%, #071024 72%, #050a16 100%);
+}
+
+.sheetMedia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.008);
+}
+
+.sheetMediaFrame[data-studio='true'] .sheetMedia {
+  object-fit: contain;
+  transform: none;
+  padding: clamp(0.75rem, 2vw, 1.75rem);
+}
+
+/* Editorial concept copy block matching David Theophine's proportions */
+.sheetCopy {
+  width: min(100%, 38.5rem);
+  margin: clamp(1.45rem, 3.2vh, 2.2rem) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.4rem, 2.1vw, 1.72rem);
+  font-weight: 500;
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+  color: #10100f;
+}
+
+.sheetParagraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.sheetParagraph {
+  margin: 0;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+  font-weight: 400;
+  line-height: 1.66;
+  letter-spacing: -0.01em;
+  color: rgba(16, 16, 15, 0.56);
+}
+
+.sheetFooterRow {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+}
+
+.sheetMeta {
+  margin: 0;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: rgba(16, 16, 15, 0.38);
+}
+
+.sheetVisitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(16, 16, 15, 0.065);
+  color: #10100f;
+  text-decoration: none;
+  font-family: var(--font-major), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheetVisitBtn:hover,
+.sheetVisitBtn:focus-visible {
+  background: rgba(16, 16, 15, 0.12);
+  transform: translateY(-1px);
+}
+
+.sheetVisitArrow {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheetVisitBtn:hover .sheetVisitArrow {
+  transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Tablet & Mobile Phones)
+   ========================================================================== */
+
+@media (max-width: 64rem) {
+  .bentoGrid {
+    --pg-gap: 13px;
+  }
+
+  .gridCard {
+    border-radius: 17px;
+  }
+
+  .shelfCard {
+    border-radius: 19px;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .closeBtn {
+    top: max(0.95rem, env(safe-area-inset-top));
+    right: 0.9rem;
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+
+  .controlsWrap {
+    padding: max(1rem, calc(0.55rem + env(safe-area-inset-top))) 3.4rem 0.9rem 0.9rem;
+  }
+
+  .controlsRow {
+    flex-wrap: wrap;
+    row-gap: 0.55rem;
+  }
+
+  .segmented {
+    height: 38px;
+  }
+
+  .segBtn {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+
+  .sliderCollapse {
+    max-width: 158px;
+    margin-left: 8px;
+  }
+
+  .sliderBox {
+    width: 142px;
+    height: 40px;
+    padding-inline: 16px;
+  }
+
+  .gridScroll {
+    padding: 0.25rem 0.95rem max(4rem, calc(2.75rem + env(safe-area-inset-bottom)));
+  }
+
+  .bentoGrid {
+    --pg-gap: 11px;
+  }
+
+  .gridCard {
+    border-radius: 16px;
+  }
+
+  /* On touch devices where hover doesn't fire, keep subtle clean corner pills legible */
+  .cardBadges {
+    inset: auto 9px 9px 9px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .cardPill {
+    font-size: 11.5px;
+    padding: 4px 9px;
+  }
+
+  .cardKindPill {
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+
+  .shelfCard {
+    border-radius: 16px;
+  }
+
+  .shelfHeaderLabel {
+    font-size: 1rem;
+  }
+
+  .shelfFooterLabel {
+    font-size: 0.92rem;
+  }
+
+  .sheet {
+    border-radius: 26px 26px 0 0;
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .sheetBody {
+    padding: 0.25rem 1.15rem max(2.5rem, calc(2rem + env(safe-area-inset-bottom)));
+  }
+
+  .sheetMediaFrame {
+    border-radius: 18px;
+  }
+
+  .sheetCopy {
+    margin-top: 1.45rem;
+    gap: 0.9rem;
+  }
+
+  .sheetTitle {
+    font-size: 1.32rem;
+  }
+
+  .sheetParagraph {
+    font-size: 0.97rem;
+    line-height: 1.62;
+  }
+
+  .sheetFooterRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 24rem) {
+  .sliderCollapse {
+    max-width: 136px;
+    margin-left: 4px;
+  }
+
+  .sliderBox {
+    width: 124px;
+    padding-inline: 15px;
+  }
+}

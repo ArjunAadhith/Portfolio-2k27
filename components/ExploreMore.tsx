@@ -1,189 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import s from '@/styles/explore-more.module.css';
-import { exploreMore, type ExploreCategory } from '@/lib/content';
-import { lockScroll, prefersReducedMotion, unlockScroll } from '@/lib/motion';
-
-function ExploreArchiveOverlay({ onClose }: { onClose: () => void }) {
-  const [category, setCategory] = useState<ExploreCategory>('All');
-  const [cursorVisible, setCursorVisible] = useState(false);
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    lockScroll();
-    document.documentElement.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.documentElement.style.overflow = '';
-      unlockScroll();
-    };
-  }, [onClose]);
-
-  useEffect(() => {
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const grid = gridRef.current;
-    const cursor = cursorRef.current;
-    if (!grid || !cursor) return;
-
-    const target = { x: -200, y: -200, s: 0.4 };
-    const pos = { x: -200, y: -200, s: 0.4 };
-    let raf = 0;
-    let active = false;
-    let last = performance.now();
-
-    const loop = (t: number) => {
-      const dt = Math.min(0.05, (t - last) / 1000);
-      last = t;
-      const k = 1 - Math.exp(-16 * dt);
-      const ks = 1 - Math.exp(-14 * dt);
-      pos.x += (target.x - pos.x) * k;
-      pos.y += (target.y - pos.y) * k;
-      pos.s += (target.s - pos.s) * ks;
-      cursor.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) scale(${pos.s.toFixed(3)})`;
-      if (active || Math.hypot(target.x - pos.x, target.y - pos.y) > 0.5 || Math.abs(target.s - pos.s) > 0.01) {
-        raf = requestAnimationFrame(loop);
-      } else {
-        raf = 0;
-      }
-    };
-
-    const onMove = (e: PointerEvent) => {
-      const overPlate = e.target instanceof HTMLElement && Boolean(e.target.closest('[data-archive-plate]'));
-      target.x = e.clientX;
-      target.y = e.clientY;
-      if (overPlate) {
-        if (!active) {
-          pos.x = target.x;
-          pos.y = target.y;
-          pos.s = 0.4;
-          active = true;
-          setCursorVisible(true);
-        }
-        target.s = 1;
-      } else if (active) {
-        active = false;
-        target.s = 0.4;
-        setCursorVisible(false);
-      }
-      if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(loop);
-      }
-    };
-
-    const onLeave = () => {
-      active = false;
-      target.s = 0.4;
-      setCursorVisible(false);
-      if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(loop);
-      }
-    };
-
-    grid.addEventListener('pointermove', onMove);
-    grid.addEventListener('pointerleave', onLeave);
-    return () => {
-      cancelAnimationFrame(raf);
-      grid.removeEventListener('pointermove', onMove);
-      grid.removeEventListener('pointerleave', onLeave);
-    };
-  }, [category]);
-
-  const visible = useMemo(
-    () => (category === 'All' ? exploreMore.projects : exploreMore.projects.filter((p) => p.category === category)),
-    [category]
-  );
-
-  return createPortal(
-    <div
-      className={s.overlay}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Explore More — Archive"
-      data-lenis-prevent
-    >
-      <div ref={cursorRef} className={s.viewCursor} data-visible={cursorVisible} aria-hidden="true">
-        <span className={s.viewCursorLabel}>
-          VIEW
-          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="1" y1="10" x2="10" y2="1" stroke="#000" strokeWidth="1.6" strokeLinecap="round" />
-            <polyline points="4,1 10,1 10,7" fill="none" stroke="#000" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </div>
-
-      <button type="button" className={s.closeBtn} onClick={onClose} aria-label="Close Explore More">
-        <span />
-        <span />
-      </button>
-
-      <div className={s.overlayInner}>
-        <header className={s.archiveHead}>
-          <h2 className={s.archiveTitle}>Explore More</h2>
-          <nav className={s.filters} role="tablist" aria-label="Filter projects">
-            {exploreMore.categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={category === cat}
-                data-active={category === cat ? 'true' : undefined}
-                className={s.filterTab}
-                onClick={() => setCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </nav>
-        </header>
-
-        <div ref={gridRef} className={s.grid} key={category}>
-          {visible.map((project, i) => (
-            <a
-              key={project.id}
-              href={project.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={s.item}
-              style={{ animationDelay: `${Math.min(i * 36, 260)}ms` }}
-            >
-              <div
-                className={s.itemMediaWrap}
-                data-archive-plate="true"
-                data-studio={project.studio ? 'true' : undefined}
-              >
-                <img src={project.src} alt={project.title} className={s.itemMedia} loading="lazy" />
-              </div>
-              <div className={s.itemMeta}>
-                <h3 className={s.itemTitle}>{project.title}</h3>
-                <span className={s.itemLabel}>{project.label}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-
-        <footer className={s.archiveFooter}>
-          <button type="button" className={s.cta} onClick={onClose}>
-            <span aria-hidden="true">←</span>
-            <span>Back to Portfolio</span>
-          </button>
-        </footer>
-      </div>
-    </div>,
-    document.body
-  );
-}
+import { exploreMore } from '@/lib/content';
+import { prefersReducedMotion } from '@/lib/motion';
+import PlaygroundOverlay from './PlaygroundOverlay';
 
 export default function ExploreMore() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -244,11 +65,19 @@ export default function ExploreMore() {
     let lastSelectedIdx: number | null = 0;
     let raf = 0;
     let lastTime = performance.now();
+    let cachedW = stage.clientWidth || window.innerWidth || 1200;
+    let cachedCardW = cardRefs.current[0]?.offsetWidth || (cachedW < 640 ? Math.min(250, Math.max(205, cachedW * 0.6)) : 280);
+
+    const measure = () => {
+      cachedW = stage.clientWidth || window.innerWidth || 1200;
+      cachedCardW =
+        cardRefs.current[0]?.offsetWidth || (cachedW < 640 ? Math.min(250, Math.max(205, cachedW * 0.6)) : 280);
+    };
 
     const layout = () => {
-      const w = stage.clientWidth || window.innerWidth || 1200;
+      const w = cachedW;
       const isCompact = w < 640;
-      const cardW = cardRefs.current[0]?.offsetWidth || (isCompact ? Math.min(250, Math.max(205, w * 0.6)) : 280);
+      const cardW = cachedCardW;
       const R = (cardW * (isCompact ? 1.09 : 1.17)) / Math.sin(stepAngle);
       const arcDrop = isCompact ? 16 : 24;
       const maxVisibleAngle = isCompact ? 1.38 : 1.44;
@@ -317,32 +146,54 @@ export default function ExploreMore() {
     };
 
     let visible = false;
+    const startLoop = () => {
+      if (!raf && visible && !document.querySelector('[data-playground-open="true"]')) {
+        lastTime = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible) lastTime = performance.now();
+        if (visible) startLoop();
+        else stopLoop();
       },
-      { rootMargin: '220px 0px' }
+      { rootMargin: '180px 0px' }
     );
     io.observe(stage);
 
     const tick = (now: number) => {
-      if (visible) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        if (!dragging) {
-          const baseSpeed = reduced ? 0 : hovered ? 0.03 : 0.135;
-          angle += (-baseSpeed + velocity) * dt;
-          velocity *= Math.pow(0.06, dt);
-          if (Math.abs(velocity) < 0.001) velocity = 0;
-        }
-
-        tiltX += (targetTiltX - tiltX) * (1 - Math.exp(-8 * dt));
-        layout();
+      if (!visible || document.querySelector('[data-playground-open="true"]')) {
+        raf = 0;
+        return;
       }
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!dragging) {
+        const baseSpeed = reduced ? 0 : hovered ? 0.03 : 0.135;
+        angle += (-baseSpeed + velocity) * dt;
+        velocity *= Math.pow(0.06, dt);
+        if (Math.abs(velocity) < 0.001) velocity = 0;
+      }
+
+      tiltX += (targetTiltX - tiltX) * (1 - Math.exp(-8 * dt));
+      layout();
       raf = requestAnimationFrame(tick);
     };
+
+    const mo = new MutationObserver(() => {
+      if (document.querySelector('[data-playground-open="true"]')) stopLoop();
+      else if (visible) startLoop();
+    });
+    mo.observe(document.body, { childList: true });
 
     const onDown = (e: PointerEvent) => {
       if (!e.isPrimary || e.button !== 0) return;
@@ -402,8 +253,13 @@ export default function ExploreMore() {
       }
     };
 
+    const onResize = () => {
+      measure();
+      layout();
+    };
+
+    measure();
     layout();
-    raf = requestAnimationFrame(tick);
 
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('wheel', onWheel, { passive: false });
@@ -413,11 +269,12 @@ export default function ExploreMore() {
     stage.addEventListener('pointerenter', onEnter);
     stage.addEventListener('pointerleave', onLeave);
     stage.addEventListener('click', onClickCapture, true);
-    window.addEventListener('resize', layout, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
       io.disconnect();
+      mo.disconnect();
       stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('wheel', onWheel);
       window.removeEventListener('pointermove', onMove);
@@ -426,7 +283,7 @@ export default function ExploreMore() {
       stage.removeEventListener('pointerenter', onEnter);
       stage.removeEventListener('pointerleave', onLeave);
       stage.removeEventListener('click', onClickCapture, true);
-      window.removeEventListener('resize', layout);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -438,9 +295,9 @@ export default function ExploreMore() {
       className={s.section}
       data-nav-tone="light"
       data-scene="explore-more"
-      aria-label="Explore More"
+      aria-label={exploreMore.title}
     >
-      <h2 className={s.heading}>Explore More</h2>
+      <h2 className={s.heading}>{exploreMore.title}</h2>
 
       <div ref={stageRef} className={s.ringStage} aria-label="Interactive 3D project ring">
         <div className={s.ringWorld}>
@@ -459,7 +316,7 @@ export default function ExploreMore() {
               draggable={false}
               aria-label={`Open ${project.title}`}
             >
-              <img src={project.src} alt={project.title} className={s.ringImg} loading="lazy" draggable={false} />
+              <img src={project.src} alt={project.title} className={s.ringImg} loading="lazy" decoding="async" draggable={false} />
             </a>
           ))}
         </div>
@@ -486,13 +343,26 @@ export default function ExploreMore() {
       </div>
 
       <button type="button" className={s.cta} onClick={openArchive}>
-        <span>Explore More</span>
-        <span className={s.ctaArrow} aria-hidden="true">
-          ↗
-        </span>
+        <span>{exploreMore.cta}</span>
+        <svg
+          className={s.ctaArrow}
+          width="15"
+          height="15"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M3.25 8H12.75M12.75 8L8.75 4M12.75 8L8.75 12"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
 
-      {modalOpen && <ExploreArchiveOverlay onClose={() => setModalOpen(false)} />}
+      {modalOpen && <PlaygroundOverlay onClose={() => setModalOpen(false)} />}
     </section>
   );
 }
