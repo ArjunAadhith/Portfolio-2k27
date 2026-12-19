@@ -17,6 +17,7 @@ type OpenArgs = {
   ctaHref?: string;
   index?: number;
   hideBar?: boolean;
+  hideCount?: boolean;
   cleanFrame?: boolean;
   studioStage?: boolean;
   frameRadius?: string;
@@ -434,7 +435,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                 )}
               </div>
 
-              {!args.hideBar && (args.caption || args.context || args.ctaHref || (!redirectEnabled && itemHref) || args.items.length > 1) && (
+              {!args.hideBar && (args.caption || args.context || args.ctaHref || (!redirectEnabled && itemHref) || (!args.hideCount && args.items.length > 1)) && (
                 <div className={s.bar}>
                   <div className={s.meta}>
                     {args.caption && <p className={s.caption}>{item?.label || args.caption}</p>}
@@ -447,7 +448,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                     )}
                   </div>
                   <div className={s.actions}>
-                    {args.items.length > 1 && (
+                    {!args.hideCount && args.items.length > 1 && (
                       <span className={s.count}>
                         {String(index + 1).padStart(2, '0')} / {String(args.items.length).padStart(2, '0')}
                       </span>

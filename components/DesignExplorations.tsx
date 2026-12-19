@@ -24,16 +24,17 @@ function StripCard({ strip }: { strip: Strip }) {
 
   const onOpen = (el: HTMLElement) => {
     open({
-      items: strip.frames.map((src, i) => ({
+      items: strip.frames.map((src) => ({
         src,
-        alt: explorations.labels[src] || `${strip.caption} ${i + 1}`,
-        label: explorations.labels[src] || `${strip.caption} — ${String(i + 1).padStart(2, '0')}`,
+        alt: explorations.labels[src] || strip.caption,
+        label: explorations.labels[src] || strip.caption,
         href: explorations.links[src],
       })),
       origin: el,
       caption: strip.caption,
       context: explorations.note,
       index: frameIdx,
+      hideCount: true,
       cleanFrame: strip.id === 'interfaces',
       frameRadius: strip.id === 'interfaces' ? '6.78% / 12.14%' : undefined,
       viewCursorRedirect: strip.id === 'wallpaper' || strip.id === 'interfaces',
@@ -61,6 +62,7 @@ function StripCard({ strip }: { strip: Strip }) {
               className={lt.frame}
               style={{ objectFit: 'cover' }}
               loading="lazy"
+              decoding="async"
             />
           </span>
         </span>
