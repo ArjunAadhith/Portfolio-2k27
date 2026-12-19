@@ -36,7 +36,12 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
   const { soundOn, audioSupported, toggleSound, sample, setProximity } = useSanctuaryAudio();
   const [resumeOpen, setResumeOpen] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const sanctuaryRef = useRef<SanctuaryRenderer | null>(null);
+  const heroInViewRef = useRef(true);
   const active = ACTIVE.includes(phase);
+  const heroRevealed = phase === 'dissolving' || phase === 'arriving' || phase === 'complete' || phase === 'fallback';
+  const heroRevealedRef = useRef(heroRevealed);
+  heroRevealedRef.current = heroRevealed;
 
   useEffect(() => onActive(active), [active, onActive]);
 
@@ -53,7 +58,15 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
     document.documentElement.dataset.heroScrolling = String(heroScrolling);
   }, [heroScrolling]);
 
+  // Wake SanctuaryRenderer the exact instant the tornado begins tearing open to reveal our 3D hero hall
+  useEffect(() => {
+    sanctuaryRef.current?.setVisible(heroRevealed && heroInViewRef.current);
+  }, [heroRevealed]);
+
   /* ---------- Sanctuary hero 3D WebGL + Web Audio reactive engine ---------- */
+  // Paints frame 0 of our real 3D Hero hall immediately on mount, pauses continuous 3D frames
+  // during the 0->100 vortex spin so 100% of GPU drives the tornado, then resumes live 3D motion
+  // seamlessly as the tornado tears open (never showing any static reference fallback picture).
   useEffect(() => {
     let r: SanctuaryRenderer | null = null;
     const mobile = window.matchMedia('(max-aspect-ratio: 17/20)').matches;
@@ -64,6 +77,8 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
       r.onReady = () => setSceneReady(true);
       r.start();
       if (r.ready) setSceneReady(true);
+      r.setVisible(heroRevealedRef.current && heroInViewRef.current);
+      sanctuaryRef.current = r;
     } catch (err) {
       console.error('[SanctuaryRenderer] init failed:', err);
       r = null;
@@ -87,13 +102,21 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
       },
       onToggle: (self) => {
         const vis = self.isActive || self.progress < 1;
-        r?.setVisible(vis);
+        heroInViewRef.current = vis;
+        r?.setVisible(vis && heroRevealedRef.current);
         setProximity(self.progress, vis);
       },
     });
-    const io = new IntersectionObserver(([e]) => r?.setVisible(e.isIntersecting), { threshold: 0 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        heroInViewRef.current = e.isIntersecting;
+        r?.setVisible(e.isIntersecting && heroRevealedRef.current);
+      },
+      { threshold: 0 }
+    );
     io.observe(shell);
     return () => {
+      sanctuaryRef.current = null;
       st.kill();
       io.disconnect();
       r?.destroy();
@@ -216,15 +239,15 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
         () => {
           setPct(100);
           setPhase('holding');
-          tl?.pause();
-          ScrollTrigger.refresh();
-          requestAnimationFrame(() => requestAnimationFrame(() => tl?.resume()));
         },
         [],
         2.08
       );
       tl.to(state, { dissolve: 1, duration: 0.82, ease: 'power2.inOut', onUpdate: sync, onStart: () => setPhase('dissolving') }, 2.12);
       tl.call(() => {
+        state.dissolve = 1;
+        sync();
+        renderer?.flushFinalFrame();
         renderer?.suspend();
         setPhase('arriving');
       }, [], 2.94);
@@ -245,10 +268,6 @@ export default function HeroShell({ onActive }: { onActive: (a: boolean) => void
         <div className={pre.arrival} aria-hidden="true">
           <div ref={innerRef} className={pre.arrivalScale} data-hero-inner="true">
             <div className={sanc.scene} data-effect-state={sceneReady ? 'ready' : 'waiting'} data-depth="back" aria-hidden="true">
-              <picture className={sanc.poster}>
-                <source media="(max-aspect-ratio: 17/20)" srcSet="/media/hero/hero-mobile.webp" />
-                <img src="/media/hero/hero-desktop.webp" alt="" decoding="async" />
-              </picture>
               <canvas ref={sceneCanvas} className={sanc.canvas} tabIndex={-1} />
             </div>
             <div className={ui.interface} data-active={active} data-depth="front">
