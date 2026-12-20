@@ -183,9 +183,9 @@
 
 .sketchFrame {
   margin: 0 auto;
-  width: min(76vw, 22rem);
+  width: min(86vw, 31rem);
   aspect-ratio: 1800 / 1927;
-  border-radius: 20px;
+  border-radius: 24px;
   overflow: hidden;
   isolation: isolate;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -934,7 +934,8 @@
     font-size: clamp(1.8rem, 8.2vw, 2.7rem);
   }
   .sketchFrame {
-    width: min(82vw, 18.5rem);
+    width: min(90vw, 24rem);
+    border-radius: 20px;
   }
   .expTrigger {
     padding: 1.15rem 2.25rem;
