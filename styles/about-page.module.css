@@ -112,16 +112,19 @@
 .maskLine {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
+  padding: 0.08em 0.16em 0.24em;
+  margin: -0.08em -0.16em -0.24em;
 }
 
 .heroTitle {
   font-family: var(--font-major);
-  font-size: clamp(3.5rem, 9.2vw, 8.6rem);
+  font-size: clamp(3.2rem, 8.2vw, 7.6rem);
   font-weight: var(--font-weight-display);
-  letter-spacing: -0.072em;
-  line-height: 0.9;
+  letter-spacing: -0.058em;
+  line-height: 1.08;
   margin: 0;
+  padding: 0.06em 0.12em 0.16em;
+  max-width: 100%;
   background: linear-gradient(180deg, #ffffff 18%, rgba(255, 255, 255, 0.72) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -919,7 +922,9 @@
     padding: clamp(3.75rem, 8svh, 5rem) var(--page-gutter) calc(var(--nav-rail-clearance) + 1.5rem);
   }
   .heroTitle {
-    font-size: clamp(2.65rem, 13vw, 4.2rem);
+    font-size: clamp(2.35rem, 11.2vw, 3.8rem);
+    letter-spacing: -0.052em;
+    line-height: 1.1;
   }
   .heroLead {
     font-size: clamp(1.12rem, 4.8vw, 1.45rem);
