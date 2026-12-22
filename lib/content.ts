@@ -470,7 +470,15 @@ export const projects: Project[] = [
   },
 ];
 
-export type Strip = { id: string; caption: string; frames: string[]; posterFrame: number };
+export type Strip = {
+  id: string;
+  caption: string;
+  frames: string[];
+  posterFrame: number;
+  posterStill?: string;
+  posterGif?: string;
+  posterVideo?: string;
+};
 
 /** Design explorations — the light-table strips (hover scrubs through each set). */
 export const explorations = {
@@ -481,6 +489,8 @@ export const explorations = {
       id: 'illustration',
       caption: 'Illustrations',
       posterFrame: 0,
+      posterStill: '/media/ill/illustrations-v2-still.webp',
+      posterGif: '/media/ill/illustrations-v2.gif',
       frames: [
         '/media/ill/i1.webp',
         '/media/ill/i2.webp',
@@ -499,12 +509,16 @@ export const explorations = {
       id: 'wallpaper',
       caption: 'Wallpaper',
       posterFrame: 0,
+      posterStill: '/media/multi/wallpaper-thumb-still.webp',
+      posterVideo: '/media/multi/wallpaper-thumb.mp4',
       frames: ['/media/multi/m4.webp', '/media/multi/m5.webp', '/media/multi/m2.webp'],
     },
     {
       id: 'interfaces',
       caption: 'Interfaces',
       posterFrame: 2,
+      posterStill: '/media/ui/interfaces-thumb-still.webp',
+      posterVideo: '/media/ui/interfaces-thumb.mp4',
       frames: ['/media/ui/1.webp', '/media/ui/2.webp', '/media/ui/3.webp', '/media/ui/4.webp', '/media/ui/5.webp', '/media/ui/6.webp', '/media/ui/7.webp', '/media/ui/8.webp', '/media/ui/9.webp'],
     },
   ] as Strip[],

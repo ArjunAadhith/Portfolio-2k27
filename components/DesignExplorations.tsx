@@ -8,10 +8,49 @@ import { useLightbox } from './Lightbox';
 
 function StripCard({ strip }: { strip: Strip }) {
   const [frameIdx, setFrameIdx] = useState(strip.posterFrame);
+  const [hovered, setHovered] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { open } = useLightbox();
+  const hasHoverGif = Boolean(strip.posterStill && strip.posterGif);
+  const hasHoverVideo = Boolean(strip.posterStill && strip.posterVideo);
+  const hasHoverMedia = hasHoverGif || hasHoverVideo;
+
+  // Quietly preload hover GIF so switching from static still -> animated GIF on hover is instant
+  useEffect(() => {
+    if (!strip.posterGif) return;
+    const img = new window.Image();
+    img.src = strip.posterGif;
+  }, [strip.posterGif]);
+
+  // Play hover video ONLY while hovered; pause & reset cleanly to still poster on leave
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!hasHoverVideo || !vid) return;
+    if (hovered) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+      if (vid.currentTime > 0) {
+        try {
+          vid.currentTime = 0;
+        } catch {
+          // ignore if metadata not yet loaded
+        }
+      }
+    }
+  }, [hovered, hasHoverVideo]);
+
+  const onEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'touch') return;
+    setHovered(true);
+  };
 
   const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'touch') return;
+    if (hasHoverMedia) {
+      if (!hovered) setHovered(true);
+      return;
+    }
     const r = e.currentTarget.getBoundingClientRect();
     const t = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width));
     const idx = Math.floor(t * strip.frames.length);
@@ -19,7 +58,8 @@ function StripCard({ strip }: { strip: Strip }) {
   };
 
   const onLeave = () => {
-    setFrameIdx(strip.posterFrame);
+    setHovered(false);
+    if (!hasHoverMedia) setFrameIdx(strip.posterFrame);
   };
 
   const onOpen = (el: HTMLElement) => {
@@ -50,20 +90,54 @@ function StripCard({ strip }: { strip: Strip }) {
         data-view-cursor="true"
         style={{ aspectRatio: '9 / 16' }}
         aria-label={`Open ${strip.caption} exploration gallery (${strip.frames.length} pieces)`}
+        onPointerEnter={onEnter}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
+        onFocus={() => setHovered(true)}
+        onBlur={() => setHovered(false)}
         onClick={(e) => onOpen(e.currentTarget)}
       >
         <span className={lt.frameReveal} data-strip-reveal="true">
           <span className={lt.frameMedia}>
-            <img
-              src={strip.frames[frameIdx]}
-              alt={explorations.labels[strip.frames[frameIdx]] || strip.caption}
-              className={lt.frame}
-              style={{ objectFit: 'cover' }}
-              loading="lazy"
-              decoding="async"
-            />
+            {hasHoverVideo ? (
+              <>
+                <img
+                  src={strip.posterStill!}
+                  alt={strip.caption}
+                  className={lt.frame}
+                  style={{ objectFit: 'cover' }}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <video
+                  ref={videoRef}
+                  src={strip.posterVideo}
+                  poster={strip.posterStill}
+                  className={lt.frame}
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    objectFit: 'cover',
+                    opacity: hovered ? 1 : 0,
+                    pointerEvents: 'none',
+                  }}
+                />
+              </>
+            ) : (
+              <img
+                src={hasHoverGif ? (hovered ? strip.posterGif! : strip.posterStill!) : strip.frames[frameIdx]}
+                alt={explorations.labels[strip.frames[frameIdx]] || strip.caption}
+                className={lt.frame}
+                style={{ objectFit: 'cover' }}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
           </span>
         </span>
       </button>
